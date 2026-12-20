@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next / opennext / wrangler
+.next/
+.open-next/
+.wrangler/
+out/
+next-env.d.ts
+
+# local data
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.dev.vars
+.env
+.env.local
+.env.*.local
+
+# tests
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+tsconfig.tsbuildinfo

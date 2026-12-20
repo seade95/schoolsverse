@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# Schoolsverse environment example — copy to .env.local (Next.js) or .dev.vars
+# Never commit real secrets. In production use `wrangler secret put <NAME>`.
+# ---------------------------------------------------------------------------
+
+# Public
+NEXT_PUBLIC_ROOT_DOMAIN=schoolsverse.app
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Auth / signing (generate with: openssl rand -hex 32)
+AUTH_SECRET=replace-with-a-long-random-secret
+CRON_SECRET=replace-with-another-long-random-secret
+
+# Local database (only used when the D1 binding is unavailable)
+SCHOOLSVERSE_DB_PATH=./data/schoolsverse.sqlite
+
+# Optional integrations — leave empty in local development to use mock drivers
+RESEND_API_KEY=
+EMAIL_FROM=Schoolsverse <no-reply@schoolsverse.app>
+TERMII_API_KEY=
+TERMII_SENDER_ID=Schoolsverse
+AFRICASTALKING_USERNAME=
+AFRICASTALKING_API_KEY=
+
+# Payments (NGN default). Leave empty to use the built-in mock checkout.
+PAYSTACK_SECRET_KEY=
+NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=
+FLUTTERWAVE_SECRET_KEY=
+FLUTTERWAVE_WEBHOOK_HASH=
+NEXT_PUBLIC_PAYMENT_PROVIDER=mock
+
+# Cloudflare Turnstile (disabled automatically when empty)
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
