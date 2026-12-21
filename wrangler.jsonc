@@ -2,44 +2,57 @@
 // See: https://developers.cloudflare.com/wrangler/configuration/
 // See: https://opennextjs.cloudflare.dev/guide/wrangler
 
-[build]
-command = "opennextjs-cloudflare build"
-publish = ".next/standalone"
+{
+  // Application name
+  "name": "schoolsverse",
 
-[env.dev]
-# Local development bindings
-DB = "./data/schoolsverse.sqlite"
-KV = {}
-R2 = {}
-QUEUE = {}
-AI = {}
-DO = "ExamTimer"        # Durable Object class name (optional)
-DURABLE_OBJECTS = "ExamTimer"
+  // Main entry point for the Cloudflare Worker
+  "main": ".open-next/worker.js",
 
-[env.staging]
-# Staging environment bindings (set via --env or CI)
-DB = ""
-KV = ""
-R2 = ""
-QUEUE = ""
-AI = ""
-DO = ""
+  // Compatibility date for Cloudflare Workers runtime
+  "compatibility_date": "2026-12-21",
 
-[env.production]
-# Production bindings (set via CI secrets)
-DB = ""       # D1 binding: schoolsverse-db
-KV = ""       # KV binding: schoolsverse-kv
-R2 = ""       # R2 binding: schoolsverse-r2
-QUEUE = ""    # Queue binding: schoolsverse-queue
-AI = ""       # AI binding (optional)
-DO = ""       # Durable Object class name (optional)
+  // Compatibility flags to enable specific APIs
+  "compatibility_flags": ["nodejs_compat"],
 
-[cron]
-# Cron jobs trigger these routes:
-#   GET /api/cron/daily
-#   GET /api/cron/fee-reminders
-#   GET /api/cron/library-overdue
-#   GET /api/cron/cleanup
-# Requires Bearer token: Authorization: Bearer <CRON_SECRET>
-# or header: x-cron-secret: <CRON_SECRET>
-# Set CRON_SECRET in your env (dev/staging/production)
+  // Assets configuration for static file serving
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // Local development environment bindings
+  "env": {
+    "dev": {
+      "DB": "./data/schoolsverse.sqlite",
+      "KV": {},
+      "R2": {},
+      "QUEUE": {},
+      "AI": {},
+      "DO": "ExamTimer",
+      "DURABLE_OBJECTS": "ExamTimer"
+    },
+
+    // Staging environment bindings (set via --env or CI)
+    "staging": {
+      "DB": "",
+      "KV": "",
+      "R2": "",
+      "QUEUE": "",
+      "AI": "",
+      "DO": "",
+      "DURABLE_OBJECTS": ""
+    },
+
+    // Production environment bindings (set via CI secrets)
+    "production": {
+      "DB": "",
+      "KV": "",
+      "R2": "",
+      "QUEUE": "",
+      "AI": "",
+      "DO": "",
+      "DURABLE_OBJECTS": ""
+    }
+  }
+}
