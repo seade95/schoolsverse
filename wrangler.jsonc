@@ -1,0 +1,45 @@
+# Wrangler configuration for Schoolsverse
+# See: https://developers.cloudflare.com/wrangler/configuration/
+# See: https://opennextjs.cloudflare.dev/guide/wrangler
+
+[build]
+command = "opennextjs-cloudflare build"
+publish = ".next/standalone"
+
+[env.dev]
+# Local development bindings
+DB = "./data/schoolsverse.sqlite"
+KV = {}
+R2 = {}
+QUEUE = {}
+AI = {}
+DO = ""
+DURABLE_OBJECTS = ""
+
+[env.staging]
+# Staging environment bindings (set via --env or CI)
+DB = ""
+KV = ""
+R2 = ""
+QUEUE = ""
+AI = ""
+DO = ""
+
+[env.production]
+# Production bindings (set via CI secrets)
+DB = ""       # D1 binding: schoolsverse-db
+KV = ""       # KV binding: schoolsverse-kv
+R2 = ""       # R2 binding: schoolsverse-r2
+QUEUE = ""    # Queue binding: schoolsverse-queue
+AI = ""       # AI binding (optional)
+DO = ""       # Durable Object class name (optional)
+
+[cron]
+# Cron jobs trigger these routes:
+#   GET /api/cron/daily
+#   GET /api/cron/fee-reminders
+#   GET /api/cron/library-overdue
+#   GET /api/cron/cleanup
+# Requires Bearer token: Authorization: Bearer <CRON_SECRET>
+# or header: x-cron-secret: <CRON_SECRET>
+# Set CRON_SECRET in your env (dev/staging/production)
