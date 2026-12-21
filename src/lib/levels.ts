@@ -273,3 +273,7 @@ export const MODULES: { key: ModuleKey; label: string; description: string; defa
   { key: "discipline", label: "Discipline", description: "Incident log and corrective actions", defaultEnabled: true },
   { key: "payroll", label: "Payroll basics", description: "Monthly staff payroll schedule", defaultEnabled: false },
 ];
+
+export function isModuleKey(v: string): v is ModuleKey {
+  return MODULES.some((m) => m.key === v);
+}

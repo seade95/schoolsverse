@@ -1,8 +1,9 @@
 ﻿"use server";
 
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
-import { memberships, plans, schools, users } from "@/db/schema";
+import { memberships, plans, schools, sessions, users } from "@/db/schema";
 import { createSession, destroyCurrentSession, getSession, revokeAllUserSessions, updateSessionContext } from "@/lib/auth/session";
 import { hashPassword, passwordIssues, verifyPassword } from "@/lib/auth/password";
 import { generateTotpSecret, totpUri, verifyTotp } from "@/lib/auth/totp";
@@ -16,6 +17,7 @@ import { resolvePortal, sanitizeRoles, isRole } from "@/lib/rbac";
 import { getTenantContext } from "@/lib/tenant";
 import { BRAND } from "@/config/brand";
 import { randomToken } from "@/lib/utils";
+import { areSignupsEnabled } from "@/lib/platform";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
@@ -43,6 +45,9 @@ export async function signupAction(_prev: ActionState, fd: FormData): Promise<Ac
   if (!ipLimit.ok) return fail("Too many sign-up attempts. Please try again later.");
 
   const db = await getDb();
+  if (!(await areSignupsEnabled(db))) {
+    return fail("New school signups are temporarily paused. Please try again shortly or contact support.");
+  }
   const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   if (existing[0]) return fail("An account with this email already exists. Try logging in instead.", { email: "Email already registered." });
 
@@ -307,5 +312,48 @@ export async function disableTotpAction(_prev: ActionState, fd: FormData): Promi
   await db.update(users).set({ totpEnabled: false, totpSecret: null }).where(eq(users.id, user.id));
   await audit({ schoolId: session.schoolId, actorUserId: user.id, action: "auth.totp_disabled" });
   return succeed("Two-factor authentication has been turned off.");
+}
+
+export async function updateProfileAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const session = await getSession();
+    if (!session) return fail("Please log in again.");
+    const name = String(fd.get("name") ?? "").trim();
+    const phone = String(fd.get("phone") ?? "").trim();
+    if (name.length < 2 || name.length > 80) return fail("Enter your full name (2 to 80 characters).", { name: "Name must be 2 to 80 characters." });
+    if (phone && !/^[0-9+()\-\s]{7,20}$/.test(phone)) return fail("Enter a valid phone number.", { phone: "Enter a valid phone number." });
+    const db = await getDb();
+    await db.update(users).set({ name, phone, updatedAt: new Date() }).where(and(eq(users.id, session.userId), isNull(users.deletedAt)));
+    await audit({ schoolId: session.schoolId, actorUserId: session.userId, action: "auth.profile_updated" });
+    revalidatePath("/settings/security");
+    return succeed("Profile updated.");
+  } catch {
+    return fail("Could not update your profile. Please try again.");
+  }
+}
+
+export async function changePasswordAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const session = await getSession();
+    if (!session) return fail("Please log in again.");
+    const current = String(fd.get("currentPassword") ?? "");
+    const next = String(fd.get("newPassword") ?? "");
+    const confirm = String(fd.get("confirmPassword") ?? "");
+    const db = await getDb();
+    const user = (await db.select().from(users).where(eq(users.id, session.userId)).limit(1))[0];
+    if (!user) return fail("Account not found.");
+    if (!(await verifyPassword(current, user.passwordHash))) return fail("Your current password is incorrect.", { currentPassword: "Incorrect password." });
+    const issue = passwordIssues(next);
+    if (issue) return fail(issue, { newPassword: issue });
+    if (next !== confirm) return fail("The new passwords do not match.", { confirmPassword: "Passwords do not match." });
+    if (await verifyPassword(next, user.passwordHash)) return fail("Choose a password you have not used before.", { newPassword: "Must be different from your current password." });
+    await db.update(users).set({ passwordHash: await hashPassword(next), updatedAt: new Date() }).where(eq(users.id, user.id));
+    // Sign out every other device; keep the current session alive.
+    await db.update(sessions).set({ revokedAt: new Date() }).where(and(eq(sessions.userId, user.id), ne(sessions.id, session.id), isNull(sessions.revokedAt)));
+    await audit({ schoolId: session.schoolId, actorUserId: user.id, action: "auth.password_changed" });
+    return succeed("Password changed. Other devices have been signed out.");
+  } catch {
+    return fail("Could not change your password. Please try again.");
+  }
 }
 

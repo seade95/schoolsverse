@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { SignupForm } from "@/components/auth/signup-form";
+import { areSignupsEnabled } from "@/lib/platform";
 
 export const metadata: Metadata = { title: "Create your school", description: "Start your 14-day free trial of Schoolsverse." };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ plan?: string; billing?: string }> }) {
   const sp = await searchParams;
   const planName = sp.plan ? sp.plan.charAt(0).toUpperCase() + sp.plan.slice(1) : null;
+  const signupsOpen = await areSignupsEnabled();
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight">Create your school</h1>
@@ -23,7 +25,14 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         ))}
       </ul>
       <div className="mt-7">
-        <SignupForm plan={sp.plan} />
+        {signupsOpen ? (
+          <SignupForm plan={sp.plan} />
+        ) : (
+          <div role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm">
+            <p className="font-bold">New school signups are temporarily paused.</p>
+            <p className="mt-1 text-muted-foreground">We are onboarding schools in waves to keep the service fast. Please check back shortly, or sign in if you already have an account.</p>
+          </div>
+        )}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
