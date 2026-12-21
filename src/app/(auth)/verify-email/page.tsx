@@ -10,7 +10,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   const result = token ? await verifyEmailAction(token) : { ok: false, message: "This verification link is missing its token." };
   return (
     <div className="text-center">
-      <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${result.ok ? "bg-success/12 text-success" : "bg-destructive/10 text-destructive"}`}>
+      <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${result.ok ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
         {result.ok ? <CheckCircle2 className="h-8 w-8" /> : <XCircle className="h-8 w-8" />}
       </div>
       <h1 className="mt-5 text-3xl font-extrabold tracking-tight">{result.ok ? "Email verified" : "Link not valid"}</h1>

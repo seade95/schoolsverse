@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -483,7 +483,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${annual ? "translate-x-[26px]" : "translate-x-1"}`} />
           </button>
           <span className={annual ? "text-sm font-semibold" : "text-sm text-muted-foreground"}>
-            Annual <span className="ml-1 rounded-full bg-success/12 px-2 py-0.5 text-xs font-bold text-success">2 months free</span>
+            Annual <span className="ml-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-bold text-success">2 months free</span>
           </span>
         </div>
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -77,10 +77,10 @@ export function OnboardingWizard({
                 key={s.n}
                 className={cn(
                   "flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-left",
-                  active ? "border-transparent bg-[hsl(var(--brand))] text-white shadow-glow" : done ? "border-success/30 bg-success/8 text-foreground" : "bg-card text-muted-foreground",
+                  active ? "border-transparent bg-[hsl(var(--brand))] text-white shadow-glow" : done ? "border-success/30 bg-success/10 text-foreground" : "bg-card text-muted-foreground",
                 )}
               >
-                <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold", active ? "bg-white/20" : done ? "bg-success/15 text-success" : "bg-muted")}>
+                <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold", active ? "bg-white/20" : done ? "bg-success/20 text-success" : "bg-muted")}>
                   {done ? <Check className="h-3.5 w-3.5" /> : s.n + 1}
                 </span>
                 <span className="text-[11px] font-semibold leading-tight lg:text-sm">{s.title}</span>
@@ -374,7 +374,7 @@ function StepCalendar({ school, currentSession }: { school: WizardSchool; curren
   if (currentSession) {
     return (
       <div className="space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success/8 p-4 text-sm">
+        <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
           <div>
             <p className="font-semibold">Academic calendar is ready</p>

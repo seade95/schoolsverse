@@ -76,7 +76,7 @@ export function ActionForm({
   return (
     <form ref={formRef} id={id} action={formAction} className={cn("space-y-4", className)} noValidate>
       {!state.ok && state.message && !hideMessage ? (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-semibold">{state.message}</p>

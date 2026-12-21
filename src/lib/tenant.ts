@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb, type AppDb } from "@/db";
 import { memberships, schoolLevels, schools, slugHistory, type Membership, type School } from "@/db/schema";
@@ -36,7 +36,7 @@ async function loadTenant(slug: string): Promise<TenantContext | null> {
     const hist = await db.select().from(slugHistory).where(eq(slugHistory.oldSlug, slug)).limit(1);
     if (hist[0]) {
       const target = await db.select().from(schools).where(and(eq(schools.id, hist[0].schoolId), isNull(schools.deletedAt))).limit(1);
-      if (target[0]) redirect(`/s/${target[0].slug}`);
+      if (target[0]) permanentRedirect(`/s/${target[0].slug}`);
     }
     return null;
   }

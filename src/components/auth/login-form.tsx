@@ -49,7 +49,44 @@ export function LoginForm({ schoolSlug, portal, next }: { schoolSlug?: string; p
   );
 }
 
-export function DemoAccounts({ email, password }: { email: string; password: string }) {
-  const [state, setState] = React.useState({ email, password });
-  return null;
+export interface DemoAccount {
+  role: string;
+  label: string;
+  email: string;
+  password: string;
+}
+
+export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
+  const [active, setActive] = React.useState<string | null>(null);
+  const fill = (a: DemoAccount) => {
+    const email = document.getElementById("email") as HTMLInputElement | null;
+    const password = document.getElementById("password") as HTMLInputElement | null;
+    if (email) email.value = a.email;
+    if (password) password.value = a.password;
+    setActive(a.email);
+  };
+  return (
+    <div className="mt-6">
+      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Demo accounts — tap to fill</p>
+      <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+        {accounts.map((a) => (
+          <button
+            key={a.email}
+            type="button"
+            onClick={() => fill(a)}
+            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors hover:bg-muted ${
+              active === a.email ? "border-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.06)]" : "bg-background"
+            }`}
+          >
+            <span>
+              <span className="block font-bold">{a.label}</span>
+              <span className="block truncate font-mono text-[10px] text-muted-foreground">{a.email}</span>
+            </span>
+            <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">{a.password}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">After filling, press &ldquo;Sign in&rdquo;. All demo data is fictional and reset with the seed script.</p>
+    </div>
+  );
 }

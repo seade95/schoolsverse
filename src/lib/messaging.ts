@@ -9,6 +9,7 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }
 
 export interface DeliveryResult {
@@ -34,6 +35,7 @@ export async function sendEmail(msg: EmailMessage): Promise<DeliveryResult> {
         subject: msg.subject,
         html: msg.html,
         text: msg.text,
+        ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
       }),
     });
     if (!res.ok) return { ok: false, provider: "resend", error: `Resend responded ${res.status}` };

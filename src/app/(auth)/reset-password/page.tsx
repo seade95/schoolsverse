@@ -19,7 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
           <ResetForm token={token} />
         </div>
       ) : (
-        <div role="alert" className="mt-7 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+        <div role="alert" className="mt-7 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             This reset link is missing its token.{" "}

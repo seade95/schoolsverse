@@ -350,6 +350,7 @@ export const resultActionSchema = z.object({
 export const resultCheckSchema = z.object({
   serial: str(3, 40).transform((v) => v.toUpperCase()),
   pin: str(3, 20),
+  admissionNumber: str(3, 40).transform((v) => v.trim().toUpperCase()),
 });
 
 export const pinBatchSchema = z.object({ termId: str(1, 64), count: z.coerce.number().int().min(1).max(200).optional().default(20) });

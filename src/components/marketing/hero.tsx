@@ -221,7 +221,7 @@ export function Hero() {
             >
               <motion.div animate={reduce ? undefined : { y: [0, 9, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-success/15 text-success">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-success/20 text-success">
                     <CreditCard className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">

@@ -40,7 +40,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
         </div>
-        <div className="relative rounded-2xl border border-white/15 bg-white/10 p-4 text-sm backdrop-blur">
+        <div className="relative rounded-2xl border border-white/20 bg-white/10 p-4 text-sm backdrop-blur">
           <p className="font-semibold">Exploring first?</p>
           <p className="mt-0.5 text-white/70">Visit our fully seeded demo school, Sunrise Academy.</p>
           <Link href="/s/demo" className="mt-2 inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-200">
