@@ -386,3 +386,8 @@ export const messageThreadSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type StudentInput = z.infer<typeof studentSchema>;
+
+export const supportTicketSchema = z.object({
+  subject: str(3, 140),
+  body: str(10, 3000),
+});

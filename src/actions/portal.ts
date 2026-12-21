@@ -44,6 +44,10 @@ export async function markAllNotificationsRead(slug: string, portal: Portal): Pr
   redirect(`/s/${slug}/${portal}/notifications`);
 }
 
+export async function markNotificationReadFormAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return markNotificationReadAction(fd);
+}
+
 export async function markNotificationReadAction(fd: FormData): Promise<ActionState> {
   const slug = String(fd.get("slug") ?? "");
   const id = String(fd.get("id") ?? "");

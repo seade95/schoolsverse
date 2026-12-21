@@ -11,6 +11,8 @@ import { discountSchema, expenseSchema, feeStructureSchema, invoiceSchema, manua
 import { audit } from "@/lib/audit";
 import { notify, sendEmail, emailLayout, absoluteUrl } from "@/lib/messaging";
 import { formatMoney, randomToken } from "@/lib/utils";
+import { defaultProvider, initPayment } from "@/lib/payments";
+import { currentParentChildren } from "@/lib/portal-data";
 
 async function financeCtx(slug: string): Promise<TenantContext> {
   const ctx = await getTenantContext(slug);
@@ -293,6 +295,67 @@ export async function sendFeeRemindersAction(_prev: ActionState, fd: FormData): 
     await audit({ schoolId: ctx.school.id, actorUserId: ctx.user!.id, actorRole: ctx.activeRole ?? "", action: "fees.reminders_sent", metadata: { sent, unpaid: unpaid.length } });
     if (!unpaid.length) return succeed("No outstanding invoices — nothing to remind.");
     return succeed(`Reminders sent to ${sent} parent${sent === 1 ? "" : "s"} with outstanding invoices (${unpaid.length} unpaid/partial).`);
+  } catch (err) {
+    return formError(err);
+  }
+}
+
+/**
+ * Parent-initiated online payment for one of their children's invoices.
+ * Creates a pending payment and hands off to the configured gateway (or the local mock checkout).
+ */
+export async function payInvoiceAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const slug = String(fd.get("slug") ?? "");
+    const ctx = await getTenantContext(slug);
+    if (!ctx?.user) return fail("Please sign in again.");
+    if (!canAccessPortal(ctx.roles, "parent")) return fail("Parent access is required to pay fees online.");
+    const invoiceId = String(fd.get("invoiceId") ?? "");
+    const amount = Number(fd.get("amount"));
+    if (!invoiceId) return fail("Invoice is missing.");
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < 1) {
+      return fail("Enter a valid amount.", { amount: "Enter an amount greater than zero." });
+    }
+    const db = await getDb();
+    const inv = (await db.select().from(s.invoices).where(and(eq(s.invoices.id, invoiceId), eq(s.invoices.schoolId, ctx.school.id))).limit(1))[0];
+    if (!inv) return fail("Invoice not found.");
+    if (inv.status === "void") return fail("This invoice has been voided. Contact the school office.");
+    const balance = inv.total - inv.amountPaid;
+    if (balance <= 0) return fail("This invoice is already fully paid.");
+    const children = await currentParentChildren(ctx);
+    if (!children.some((c) => c.student.id === inv.studentId)) return fail("You can only pay invoices for your own children.");
+    if (amount > balance) return fail(`You can pay at most ${formatMoney(balance, ctx.school.currency)}.`, { amount: "Amount exceeds the outstanding balance." });
+
+    const provider = defaultProvider();
+    const method = provider === "paystack" ? "paystack" : provider === "flutterwave" ? "flutterwave" : "card";
+    const reference = `PAY-${randomToken(6).toUpperCase()}`;
+    const student = (await db.select().from(s.students).where(eq(s.students.id, inv.studentId)).limit(1))[0];
+    await db.insert(s.payments).values({
+      id: crypto.randomUUID(),
+      schoolId: ctx.school.id,
+      invoiceId: inv.id,
+      studentId: inv.studentId,
+      amount,
+      method,
+      reference,
+      status: "pending",
+      notes: `Online payment initiated by parent for ${student ? `${student.firstName} ${student.lastName}` : inv.reference}`,
+    });
+    const callbackPath = provider === "mock" ? "/api/payments/mock/complete" : "/api/payments/callback";
+    const init = await initPayment({
+      provider,
+      amount,
+      email: ctx.user.email,
+      reference,
+      callbackUrl: provider === "mock" ? callbackPath : absoluteUrl(callbackPath),
+      metadata: { schoolId: ctx.school.id, invoiceId: inv.id, studentId: inv.studentId },
+    });
+    if (!init.ok || !init.authorizationUrl) {
+      await db.update(s.payments).set({ status: "failed", notes: `Gateway error: ${init.error ?? "unable to start checkout"}` }).where(and(eq(s.payments.schoolId, ctx.school.id), eq(s.payments.reference, reference)));
+      return fail(init.error ?? "Unable to start checkout. Please try again or pay at the school bursary.");
+    }
+    await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "parent", action: "payment.initiated", resourceType: "invoice", resourceId: inv.id, metadata: { reference, amount, provider } });
+    return succeed(`Redirecting to secure checkout for ${formatMoney(amount, ctx.school.currency)}…`, init.authorizationUrl);
   } catch (err) {
     return formError(err);
   }

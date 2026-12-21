@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 import { fail, formError, parseWith, succeed, type ActionState } from "@/lib/form";
 import { assertPermission, getTenantContext, type TenantContext } from "@/lib/tenant";
 import { canAccessPortal, sanitizeRoles } from "@/lib/rbac";
-import { brandingSchema, schoolDetailsSchema, slugSchema } from "@/lib/validation";
+import { brandingSchema, schoolDetailsSchema, slugSchema, supportTicketSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
 import { checkSlugAvailability } from "@/lib/tenant";
 
@@ -198,6 +198,28 @@ export async function setCurrentTermAction(_prev: ActionState, fd: FormData): Pr
     await db.update(s.academicSessions).set({ isCurrent: true }).where(eq(s.academicSessions.id, term.sessionId));
     revalidatePath(`/s/${ctx.school.slug}/admin/settings`);
     return succeed(`${term.name} is now the current term.`);
+  } catch (err) {
+    return formError(err);
+  }
+}
+
+export async function createSupportTicketAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await admin(String(fd.get("slug") ?? ""));
+    const parsed = parseWith(supportTicketSchema, { subject: fd.get("subject"), body: fd.get("body") });
+    if (!parsed.ok) return parsed.state;
+    const db = await getDb();
+    await db.insert(s.supportTickets).values({
+      id: crypto.randomUUID(),
+      schoolId: ctx.school.id,
+      userId: ctx.user!.id,
+      subject: parsed.data.subject,
+      body: parsed.data.body,
+      status: "open",
+    });
+    await audit({ schoolId: ctx.school.id, actorUserId: ctx.user!.id, actorRole: ctx.activeRole ?? "", action: "support.ticket_created" });
+    revalidatePath(`/s/${ctx.school.slug}/admin/billing`);
+    return succeed("Support request sent. Our team will respond by email.");
   } catch (err) {
     return formError(err);
   }
