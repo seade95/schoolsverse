@@ -1,6 +1,6 @@
-# Wrangler configuration for Schoolsverse
-# See: https://developers.cloudflare.com/wrangler/configuration/
-# See: https://opennextjs.cloudflare.dev/guide/wrangler
+// Wrangler configuration for Schoolsverse
+// See: https://developers.cloudflare.com/wrangler/configuration/
+// See: https://opennextjs.cloudflare.dev/guide/wrangler
 
 [build]
 command = "opennextjs-cloudflare build"
@@ -13,8 +13,8 @@ KV = {}
 R2 = {}
 QUEUE = {}
 AI = {}
-DO = ""
-DURABLE_OBJECTS = ""
+DO = "ExamTimer"        # Durable Object class name (optional)
+DURABLE_OBJECTS = "ExamTimer"
 
 [env.staging]
 # Staging environment bindings (set via --env or CI)
