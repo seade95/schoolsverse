@@ -6,7 +6,7 @@
   "packageManager": "pnpm@9.12.3",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build && rimraf .next/cache",
+    "build": "opennextjs-cloudflare build",
     "start": "next start --port 3000",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "lint": "eslint .",
@@ -75,6 +75,6 @@
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4",
-    "wrangler": "^3.81.0"
+    "wrangler": "^4.176.1"
   }
 }
