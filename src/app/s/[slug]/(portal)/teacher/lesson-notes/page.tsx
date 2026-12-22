@@ -103,7 +103,7 @@ export default async function TeacherLessonNotesPage({
               key={n.id}
               title={
                 <span className="inline-flex flex-wrap items-center gap-2">
-                  <NotebookPen className="h-4 w-4 text-[hsl(var(--brand))]" /> Week {n.week}: {n.title}
+                  <NotebookPen className="h-4 w-4 text-[rgb(var(--brand))]" /> Week {n.week}: {n.title}
                 </span>
               }
               description={`${subjectName} · ${className} ${armName} · updated ${formatDateTime(n.updatedAt)}`}
@@ -124,8 +124,8 @@ export default async function TeacherLessonNotesPage({
             >
               <div className="px-5 py-4">
                 <details>
-                  <summary className="cursor-pointer list-none text-xs font-bold text-[hsl(var(--brand))]">View lesson note</summary>
-                  <p className="mt-2 whitespace-pre-line rounded-xl bg-muted/30 p-4 text-sm leading-relaxed">{n.content}</p>
+                  <summary className="cursor-pointer list-none text-xs font-bold text-[rgb(var(--brand))]">View lesson note</summary>
+                  <p className="mt-2 whitespace-pre-line rounded-xl bg-milk p-4 text-sm leading-relaxed">{n.content}</p>
                 </details>
               </div>
             </Panel>

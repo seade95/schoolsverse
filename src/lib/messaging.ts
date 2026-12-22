@@ -1,6 +1,7 @@
 import { getBindings, type AppDb } from "@/db";
 import { notifications } from "@/db/schema";
 import { BRAND } from "@/config/brand";
+import { PALETTE } from "@/lib/design-tokens";
 
 /* ----------------------------- Email ----------------------------- */
 
@@ -47,19 +48,23 @@ export async function sendEmail(msg: EmailMessage): Promise<DeliveryResult> {
 }
 
 export function emailLayout(title: string, bodyHtml: string, cta?: { label: string; url: string }) {
-  return `<!doctype html><html><body style="margin:0;background:#f4f5fb;font-family:Segoe UI,Arial,sans-serif;color:#111827">
+  const p = PALETTE;
+  return `<!doctype html><html><body style="margin:0;background:${p.milk};font-family:Inter,Segoe UI,Arial,sans-serif;color:${p.ink}">
   <div style="max-width:560px;margin:0 auto;padding:32px 16px">
-    <div style="font-weight:700;font-size:18px;color:#4f46e5;margin-bottom:16px">${BRAND.name}</div>
-    <div style="background:#fff;border-radius:16px;padding:28px;border:1px solid #e5e7eb">
-      <h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(title)}</h1>
-      <div style="font-size:15px;line-height:1.6;color:#374151">${bodyHtml}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:${p.green700};color:${p.white};font-weight:800;font-size:14px">S</span>
+      <span style="font-weight:800;font-size:18px;color:${p.green900};letter-spacing:-0.01em">${BRAND.name}</span>
+    </div>
+    <div style="background:${p.white};border-radius:16px;padding:28px;border:1px solid ${p.border}">
+      <h1 style="font-size:20px;line-height:1.25;margin:0 0 12px;color:${p.ink}">${escapeHtml(title)}</h1>
+      <div style="font-size:15px;line-height:1.6;color:${p.inkMuted}">${bodyHtml}</div>
       ${
         cta
-          ? `<div style="margin-top:24px"><a href="${cta.url}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600">${escapeHtml(cta.label)}</a></div>`
+          ? `<div style="margin-top:24px"><a href="${cta.url}" style="display:inline-block;background:${p.green700};color:${p.white};text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700">${escapeHtml(cta.label)}</a></div>`
           : ""
       }
     </div>
-    <p style="font-size:12px;color:#6b7280;margin-top:16px">You are receiving this transactional email from ${BRAND.name}.</p>
+    <p style="font-size:12px;color:${p.inkMuted};margin-top:16px">You are receiving this transactional email from ${BRAND.name}.</p>
   </div></body></html>`;
 }
 

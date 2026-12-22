@@ -48,16 +48,16 @@ export default async function NewsListPage({ params }: { params: Promise<{ slug:
                     />
                   </Link>
                   <div className="flex flex-col justify-center p-7 sm:p-10">
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[hsl(var(--brand)/0.1)] px-3 py-1 text-xs font-bold text-[hsl(var(--brand))]">
+                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[rgb(var(--brand) / 0.1)] px-3 py-1 text-xs font-bold text-[rgb(var(--brand))]">
                       <CalendarDays className="h-3.5 w-3.5" /> {formatDate(featured.publishedAt ?? featured.createdAt)}
                     </span>
                     <h2 className="mt-4 text-balance text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
-                      <Link href={`${base}/news/${featured.slug}`} className="hover:text-[hsl(var(--brand))]">
+                      <Link href={`${base}/news/${featured.slug}`} className="hover:text-[rgb(var(--brand))]">
                         {featured.title}
                       </Link>
                     </h2>
                     <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">{featured.excerpt}</p>
-                    <Link href={`${base}/news/${featured.slug}`} className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-xl bg-[hsl(var(--brand))] px-5 py-2.5 text-sm font-bold text-[hsl(var(--brand-foreground))]">
+                    <Link href={`${base}/news/${featured.slug}`} className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-xl bg-[rgb(var(--brand))] px-5 py-2.5 text-sm font-bold text-[rgb(var(--brand-foreground))]">
                       Read full story <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -80,14 +80,14 @@ export default async function NewsListPage({ params }: { params: Promise<{ slug:
                         />
                       </Link>
                       <div className="flex flex-1 flex-col p-6">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[hsl(var(--brand))]">{formatDate(post.publishedAt ?? post.createdAt)}</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[rgb(var(--brand))]">{formatDate(post.publishedAt ?? post.createdAt)}</p>
                         <h3 className="mt-1.5 text-lg font-extrabold leading-snug">
-                          <Link href={`${base}/news/${post.slug}`} className="hover:text-[hsl(var(--brand))]">
+                          <Link href={`${base}/news/${post.slug}`} className="hover:text-[rgb(var(--brand))]">
                             {post.title}
                           </Link>
                         </h3>
                         <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
-                        <Link href={`${base}/news/${post.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[hsl(var(--brand))]">
+                        <Link href={`${base}/news/${post.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[rgb(var(--brand))]">
                           Read story <ArrowRight className="h-4 w-4" />
                         </Link>
                       </div>

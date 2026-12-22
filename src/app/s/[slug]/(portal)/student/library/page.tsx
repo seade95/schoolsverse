@@ -100,7 +100,7 @@ export default async function StudentLibraryPage({
                 filtered.map((b) => (
                   <Tr key={b.id}>
                     <Td>
-                      <span className="inline-flex items-center gap-2 font-semibold"><BookOpen className="h-4 w-4 text-[hsl(var(--brand))]" /> {b.title}</span>
+                      <span className="inline-flex items-center gap-2 font-semibold"><BookOpen className="h-4 w-4 text-[rgb(var(--brand))]" /> {b.title}</span>
                     </Td>
                     <Td>{b.author || "—"}</Td>
                     <Td><Pill tone="slate">{b.category}</Pill></Td>

@@ -1,0 +1,105 @@
+/**
+ * Schoolsverse design tokens.
+ * Single source of truth for CSS. Mirrors src/lib/design-tokens.ts.
+ * Colour variables are space-separated RGB triplets so Tailwind can apply alpha:
+ *   rgb(var(--green-700) / 0.2)
+ */
+
+:root {
+  /* ---------- Core palette ---------- */
+  --white: 255 255 255;
+  --milk: 250 247 238;
+  --milk-deep: 241 236 221;
+
+  --green-900: 11 61 36;
+  --green-800: 17 85 47;
+  --green-700: 21 128 61;
+  --green-600: 22 163 74;
+  --green-500: 34 197 94;
+
+  --lightgreen-300: 187 247 208;
+  --lightgreen-100: 220 252 231;
+  --lightgreen-50: 240 253 244;
+
+  --ink: 11 20 16;
+  --ink-muted: 63 74 68;
+  --ink-subtle: 107 117 111;
+
+  --border: 227 224 211;
+
+  --danger: 180 35 24;
+  --danger-soft: 254 228 226;
+  --warning: 183 121 31;
+  --warning-soft: 253 243 215;
+  --warning-ink: 122 78 10;
+  --info: 14 116 144;
+  --info-soft: 207 250 254;
+  --neutral: 156 163 175;
+
+  /* ---------- Semantic tokens (mapped to palette) ---------- */
+  --background: var(--milk);
+  --foreground: var(--ink);
+
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+
+  --primary: var(--green-700);
+  --primary-foreground: var(--white);
+
+  --secondary: var(--white);
+  --secondary-foreground: var(--green-700);
+
+  --muted: var(--milk-deep);
+  --muted-foreground: var(--ink-muted);
+
+  --accent: var(--lightgreen-100);
+  --accent-foreground: var(--green-900);
+
+  --destructive: var(--danger);
+  --destructive-foreground: var(--white);
+
+  --success: var(--green-700);
+  --success-foreground: var(--white);
+
+
+  --input: var(--border);
+  --ring: var(--green-700);
+
+  --radius: 0.75rem;
+
+  /* ---------- Tenant brand tokens (overridden per school) ---------- */
+  --brand: var(--green-700);
+  --brand-rgb: var(--green-700);
+  --brand-foreground: var(--white);
+  --brand-50: var(--lightgreen-50);
+  --brand-100: var(--lightgreen-100);
+  --brand-200: 187 247 208;
+  --brand-300: var(--lightgreen-300);
+  --brand-400: 74 222 128;
+  --brand-500: var(--green-500);
+  --brand-600: var(--green-600);
+  --brand-700: var(--green-700);
+  --brand-800: var(--green-800);
+  --brand-900: var(--green-900);
+
+  /* ---------- Typography ---------- */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ---------- Shape, elevation, motion ---------- */
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-chip: 999px;
+  --radius-media: 24px;
+
+  --shadow-soft: 0 1px 2px rgba(11, 20, 16, 0.06), 0 8px 24px rgba(11, 20, 16, 0.06);
+  --shadow-lift: 0 2px 4px rgba(11, 20, 16, 0.06), 0 16px 40px rgba(11, 20, 16, 0.1);
+  --shadow-glow: 0 0 0 1px rgb(var(--brand) / 0.18), 0 16px 44px -12px rgb(var(--brand) / 0.35);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+}

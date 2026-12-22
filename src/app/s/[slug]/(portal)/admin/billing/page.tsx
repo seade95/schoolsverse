@@ -72,7 +72,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {activePlan.featuresJson.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> {f}
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {f}
                 </li>
               ))}
             </ul>
@@ -88,9 +88,9 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
                 <span className="text-muted-foreground">{activeStudents} / {maxStudents || "∞"}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <div className={`h-full rounded-full ${usagePct >= 90 ? "bg-rose-500" : "bg-[hsl(var(--brand))]"}`} style={{ width: `${usagePct}%` }} />
+                <div className={`h-full rounded-full ${usagePct >= 90 ? "bg-danger" : "bg-[rgb(var(--brand))]"}`} style={{ width: `${usagePct}%` }} />
               </div>
-              {maxStudents && activeStudents >= maxStudents ? <p className="mt-1 text-[11px] font-medium text-rose-600">Plan limit reached — upgrade to enroll more students.</p> : null}
+              {maxStudents && activeStudents >= maxStudents ? <p className="mt-1 text-[11px] font-medium text-danger">Plan limit reached — upgrade to enroll more students.</p> : null}
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Active staff</span>
@@ -101,7 +101,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
               <span className="font-semibold">{ctx.levels.length}</span>
             </div>
           </div>
-          <p className="mt-4 rounded-xl bg-muted/40 p-3 text-[11px] text-muted-foreground">
+          <p className="mt-4 rounded-xl bg-milk-deep/50 p-3 text-[11px] text-muted-foreground">
             To upgrade, downgrade or pay by bank transfer, send a support request below and our team will send a payment link or invoice.
           </p>
         </div>
@@ -112,7 +112,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
           {plans.map((p) => {
             const isCurrent = p.id === school.planId;
             return (
-              <div key={p.id} className={`rounded-2xl border p-4 ${isCurrent ? "border-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.05)]" : ""}`}>
+              <div key={p.id} className={`rounded-2xl border p-4 ${isCurrent ? "border-[rgb(var(--brand))] bg-[rgb(var(--brand) / 0.05)]" : ""}`}>
                 <div className="flex items-center justify-between">
                   <h3 className="font-extrabold">{p.name}</h3>
                   {isCurrent ? <Pill tone="brand">Current</Pill> : null}
@@ -122,7 +122,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
                 <p className="text-[11px] text-muted-foreground">Up to {p.maxStudents.toLocaleString()} students · {p.code}</p>
                 <ul className="mt-3 space-y-1.5">
                   {(p.featuresJson ?? []).slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-1.5 text-xs"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {f}</li>
+                    <li key={f} className="flex items-start gap-1.5 text-xs"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" /> {f}</li>
                   ))}
                 </ul>
               </div>
@@ -176,7 +176,7 @@ export default async function AdminBillingPage({ params }: { params: Promise<{ s
             {tickets.map(({ t, userName }) => (
               <li key={t.id} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-[hsl(var(--brand))]" /> {t.subject}</p>
+                  <p className="flex items-center gap-2 text-sm font-bold"><LifeBuoy className="h-4 w-4 text-[rgb(var(--brand))]" /> {t.subject}</p>
                   <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{t.body}</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">{userName || "School admin"} · {formatDateTime(t.createdAt)}</p>
                 </div>

@@ -6,7 +6,6 @@ import { getDb } from "@/db";
 import { schools, users } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/providers";
 import { logoutAndRedirect } from "@/actions/session";
 import { logoutAction } from "@/actions/auth";
 
@@ -24,20 +23,19 @@ export default async function OnboardingLayout({ children }: { children: React.R
   }
 
   return (
-    <div className="min-h-dvh bg-muted/20">
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl">
+    <div className="min-h-dvh bg-milk">
+      <header className="sticky top-0 z-40 border-b border-border bg-white/90 backdrop-blur-xl">
         <div className="sv-container flex h-16 items-center justify-between gap-3">
           <Logo href="/" />
           <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-muted-foreground sm:inline">Setting up <strong className="text-foreground">{session.user.name}</strong>&rsquo;s school</span>
+            <span className="hidden text-sm text-ink-muted sm:inline">Setting up <strong className="text-ink">{session.user.name}</strong>&rsquo;s school</span>
             {school.status === "active" ? (
-              <Link href={`/s/${school.slug}/admin`} className="rounded-xl border px-3 py-2 text-sm font-semibold hover:bg-muted">
+              <Link href={`/s/${school.slug}/admin`} className="rounded-control border border-border bg-white px-3 py-2 text-sm font-semibold text-ink hover:bg-lightgreen-50">
                 Open admin portal
               </Link>
             ) : null}
-            <ThemeToggle />
             <form action={signOut}>
-              <button type="submit" aria-label="Sign out" className="inline-flex h-10 w-10 items-center justify-center rounded-xl border bg-background/70 hover:bg-muted">
+              <button type="submit" aria-label="Sign out" className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-border bg-white hover:bg-lightgreen-50">
                 <LogOut className="h-4 w-4" />
               </button>
             </form>
@@ -45,7 +43,7 @@ export default async function OnboardingLayout({ children }: { children: React.R
         </div>
       </header>
       <main id="main" className="sv-container py-8 sm:py-10">{children}</main>
-      <p className="pb-8 text-center text-xs text-muted-foreground">Progress is saved after every step — you can safely leave and come back.</p>
+      <p className="pb-8 text-center text-xs text-ink-muted">Progress is saved after every step — you can safely leave and come back.</p>
       <span className="hidden">{logoutAndRedirect.name}</span>
     </div>
   );

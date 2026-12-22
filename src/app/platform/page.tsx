@@ -74,7 +74,7 @@ export default async function PlatformOverviewPage() {
         title="Platform overview"
         description="Health of the Schoolsverse platform across every school, subscription and support request."
         actions={
-          <Link href="/platform/schools" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[hsl(var(--brand))] px-4 text-sm font-semibold text-[hsl(var(--brand-foreground))] shadow-soft hover:brightness-110">
+          <Link href="/platform/schools" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[rgb(var(--brand))] px-4 text-sm font-semibold text-[rgb(var(--brand-foreground))] shadow-soft hover:brightness-110">
             <School className="h-4 w-4" /> Manage schools
           </Link>
         }
@@ -92,7 +92,7 @@ export default async function PlatformOverviewPage() {
           className="xl:col-span-2"
           title="Recent schools"
           description="Newest tenants on the platform"
-          actions={<Link href="/platform/schools" className="text-xs font-semibold text-[hsl(var(--brand))] hover:underline">View all schools</Link>}
+          actions={<Link href="/platform/schools" className="text-xs font-semibold text-[rgb(var(--brand))] hover:underline">View all schools</Link>}
         >
           <TableWrap>
             <Table>
@@ -106,7 +106,7 @@ export default async function PlatformOverviewPage() {
                   recentSchools.map(({ school, planName, students }) => (
                     <Tr key={school.id}>
                       <Td>
-                        <Link href={`/platform/schools/${school.id}`} className="font-bold hover:text-[hsl(var(--brand))] hover:underline">{school.name}</Link>
+                        <Link href={`/platform/schools/${school.id}`} className="font-bold hover:text-[rgb(var(--brand))] hover:underline">{school.name}</Link>
                         <p className="font-mono text-[11px] text-muted-foreground">/s/{school.slug}</p>
                       </Td>
                       <Td className="text-xs">
@@ -142,10 +142,10 @@ export default async function PlatformOverviewPage() {
           <Panel
             title="Support queue"
             description="Tickets raised from school portals"
-            actions={<Link href="/platform/support" className="text-xs font-semibold text-[hsl(var(--brand))] hover:underline">Open queue</Link>}
+            actions={<Link href="/platform/support" className="text-xs font-semibold text-[rgb(var(--brand))] hover:underline">Open queue</Link>}
           >
             <div className="flex items-center gap-4 p-5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--brand)/0.12)] text-[hsl(var(--brand))]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[rgb(var(--brand) / 0.12)] text-[rgb(var(--brand))]">
                 <LifeBuoy className="h-6 w-6" />
               </span>
               <div>
@@ -160,7 +160,7 @@ export default async function PlatformOverviewPage() {
       <Panel
         title="Recent platform activity"
         description="Latest audited events across the platform"
-        actions={<Link href="/platform/audit" className="text-xs font-semibold text-[hsl(var(--brand))] hover:underline">Full audit log</Link>}
+        actions={<Link href="/platform/audit" className="text-xs font-semibold text-[rgb(var(--brand))] hover:underline">Full audit log</Link>}
       >
         {recentAudit.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">No activity recorded yet.</p>
@@ -170,7 +170,7 @@ export default async function PlatformOverviewPage() {
               <li key={log.id} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">
-                    <span className="font-mono text-xs text-[hsl(var(--brand))]">{log.action}</span>
+                    <span className="font-mono text-xs text-[rgb(var(--brand))]">{log.action}</span>
                     {schoolName ? <span className="text-muted-foreground"> · {schoolName}</span> : null}
                   </p>
                   <p className="text-[11px] text-muted-foreground">{actorName ?? "System"} · {log.actorRole || "system"}{log.ip ? ` · ${log.ip}` : ""}</p>

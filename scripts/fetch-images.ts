@@ -26,7 +26,7 @@ interface Slot {
   file: string;
   alt: string;
   queries: string[];
-  /** Terms that disqualify a file title (charts, maps, logos â€¦) */
+  /** Terms that disqualify a file title (charts, maps, logos …) */
   exclude?: string[];
   /** Optional pattern the Commons file title must match. */
   match?: RegExp;
@@ -212,7 +212,7 @@ async function main() {
     }
     if (!chosen) {
       failures.push(`${slot.file} (no candidate)`);
-      console.warn(`âœ– ${slot.file}: no suitable image found`);
+      console.warn(`✖ ${slot.file}: no suitable image found`);
       continue;
     }
     const { page, info } = chosen;
@@ -227,7 +227,7 @@ async function main() {
     const largeSize = await download(largeUrl, largePath);
     if (!largeSize) {
       failures.push(`${slot.file} (download failed)`);
-      console.warn(`âœ– ${slot.file}: download failed`);
+      console.warn(`✖ ${slot.file}: download failed`);
       continue;
     }
     const smPath = path.join(outDir, `${slot.file}-sm.jpg`);
@@ -243,7 +243,7 @@ async function main() {
       license: licence,
       landing: info.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title)}`,
     });
-    console.log(`âœ” ${slot.file}.jpg  [${licence} Â· ${info.width}x${info.height} Â· ${Math.round(largeSize / 1024)} KB] ${page.title} â€” ${creator}`);
+    console.log(`✔ ${slot.file}.jpg  [${licence} · ${info.width}x${info.height} · ${Math.round(largeSize / 1024)} KB] ${page.title} — ${creator}`);
     await sleep(250);
   }
 

@@ -121,7 +121,7 @@ export default async function AdminAttendancePage({
                                 defaultChecked={cur === o.v}
                                 disabled={!canMark}
                                 aria-label={`${o.label} for ${st.firstName} ${st.lastName}`}
-                                className="h-4 w-4 accent-[hsl(var(--brand))]"
+                                className="h-4 w-4 accent-[rgb(var(--brand))]"
                               />
                             </Td>
                           ))}

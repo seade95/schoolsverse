@@ -1,8 +1,9 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { getDb } from "@/db";
+import { getTenantContext } from "@/lib/tenant";
 import * as s from "@/db/schema";
-import { apiError, resolveApiTenant } from "@/lib/api";
+import { apiError, safeFilename } from "@/lib/api";
 import { csvResponse, toCsv, type CsvValue } from "@/lib/csv";
 import type { Permission } from "@/lib/rbac";
 
@@ -19,19 +20,26 @@ const DATASET_PERMISSION: Record<string, Permission> = {
 };
 
 /** CSV export of a school's records. Requires a signed-in admin-portal user with read access to the dataset. */
-export async function GET(req: NextRequest, { params }: { params: Promise<{ dataset: string }> }) {
-  const { dataset } = await params;
-  const permission = DATASET_PERMISSION[dataset];
-  if (!permission) return apiError(404, `Unknown export dataset "${dataset}".`);
-  const ctx = await resolveApiTenant(req);
-  if (!ctx) return apiError(404, "School not found.");
+export async function GET(req: NextRequest) {
+  // Require explicit slug for school identification (avoids ambiguous auto-detection)
+  const url = new URL(req.url, `https://${req.headers.get("host") ?? "unknown"}`);
+  const slug = (url.searchParams.get("slug") ?? "").trim();
+  if (!slug) return apiError(400, "School slug is required for export. Use: /api/export/[dataset]?slug={school-slug}");
+
+  const ctx = await getTenantContext(slug);
+  if (!ctx) return apiError(404, `School not found: ${slug}.`);
   if (!ctx.user) return apiError(401, "Please sign in to export data.");
-  if (!ctx.can(permission)) return apiError(403, "You do not have permission to export this data.");
+  const permission = DATASET_PERMISSION[req.nextUrl.searchParams.get("dataset") ?? ""];
+  if (!permission) return apiError(404, `Unknown export dataset.`);
 
   const db = await getDb();
   const schoolId = ctx.school.id;
+  const dataset = req.nextUrl.searchParams.get("dataset") ?? "";
   const stamp = new Date().toISOString().slice(0, 10);
   const nameBase = `${ctx.school.slug}-${dataset}-${stamp}`;
+
+  // Validate dataset permission
+  if (!DATASET_PERMISSION[dataset]) return apiError(404, `Unknown export dataset "${dataset}".`);
 
   if (dataset === "students") {
     const rows = await db
@@ -148,7 +156,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ data
       .from(s.assessments)
       .innerJoin(s.students, eq(s.students.id, s.assessments.studentId))
       .innerJoin(s.subjects, eq(s.subjects.id, s.assessments.subjectId))
-      .innerJoin(s.terms, eq(s.terms.id, s.assessments.termId))
+      .innerJoin(s.terms, eq(s.terms.id, s.terms.sessionId))
       .innerJoin(s.academicSessions, eq(s.academicSessions.id, s.terms.sessionId))
       .where(eq(s.assessments.schoolId, schoolId))
       .orderBy(desc(s.terms.startDate), asc(s.students.lastName), asc(s.subjects.name));

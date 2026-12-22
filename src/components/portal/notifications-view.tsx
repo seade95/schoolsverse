@@ -50,10 +50,10 @@ export async function NotificationsView({ ctx, portal }: { ctx: TenantContext; p
         ) : (
           <ul className="divide-y">
             {rows.map((n) => (
-              <li key={n.id} className={cn("flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:justify-between", !n.readAt && "bg-[hsl(var(--brand)/0.05)]")}>
+              <li key={n.id} className={cn("flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:justify-between", !n.readAt && "bg-[rgb(var(--brand) / 0.05)]")}>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    {!n.readAt ? <span className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--brand))]" aria-label="Unread" /> : null}
+                    {!n.readAt ? <span className="h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--brand))]" aria-label="Unread" /> : null}
                     <p className="text-sm font-bold">{n.title}</p>
                     <Pill tone="brand">{pretty(n.type)}</Pill>
                   </div>

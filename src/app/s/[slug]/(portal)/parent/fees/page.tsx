@@ -70,9 +70,9 @@ export default async function ParentFeesPage({
         actions={
           children.length > 1 ? (
             <div className="flex flex-wrap gap-2">
-              <Link href={base} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !childFilter ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>All children</Link>
+              <Link href={base} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !childFilter ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>All children</Link>
               {children.map(({ student }) => (
-                <Link key={student.id} href={`${base}?child=${student.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", childFilter === student.id ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>
+                <Link key={student.id} href={`${base}?child=${student.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", childFilter === student.id ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>
                   {student.firstName}
                 </Link>
               ))}
@@ -82,7 +82,7 @@ export default async function ParentFeesPage({
       />
 
       {sp.paid === "1" ? (
-        <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200">
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-lightgreen-300 bg-lightgreen-50 p-4 text-sm text-green-900">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-bold">Payment received — thank you!</p>
@@ -91,7 +91,7 @@ export default async function ParentFeesPage({
         </div>
       ) : null}
       {sp.failed === "1" ? (
-        <div role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
+        <div role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
           Your payment{sp.ref ? ` (ref ${sp.ref})` : ""} could not be confirmed. If you were debited, please contact the school bursary with your receipt.
         </div>
       ) : null}
@@ -128,15 +128,15 @@ export default async function ParentFeesPage({
                             {(inv.itemsJson ?? []).map((it, i) => (
                               <li key={i} className="rounded-full bg-muted px-2.5 py-0.5 text-[11px]">{it.name} — {formatMoney(it.amount, currency)}</li>
                             ))}
-                            {inv.discount > 0 ? <li className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">Discount — {formatMoney(inv.discount, currency)}</li> : null}
+                            {inv.discount > 0 ? <li className="rounded-full bg-lightgreen-100 px-2.5 py-0.5 text-[11px] text-primary">Discount — {formatMoney(inv.discount, currency)}</li> : null}
                           </ul>
                         </div>
                         <div className="shrink-0 lg:w-72">
                           {payable ? (
-                            <ActionForm action={payInvoiceAction} className="space-y-2 rounded-xl border bg-muted/20 p-3">
+                            <ActionForm action={payInvoiceAction} className="space-y-2 rounded-xl border bg-milk p-3">
                               <input type="hidden" name="slug" value={slug} />
                               <input type="hidden" name="invoiceId" value={inv.id} />
-                              <p className="text-xs font-semibold">Balance due: <span className="text-base font-extrabold text-rose-600">{formatMoney(balance, currency)}</span></p>
+                              <p className="text-xs font-semibold">Balance due: <span className="text-base font-extrabold text-danger">{formatMoney(balance, currency)}</span></p>
                               <Field label="Amount to pay" hint={`Max ${formatMoney(balance, currency)}`}>
                                 <Input type="number" name="amount" min={1} max={balance} defaultValue={balance} required className="h-9" />
                               </Field>
@@ -144,7 +144,7 @@ export default async function ParentFeesPage({
                               <p className="text-center text-[10px] text-muted-foreground">Secured checkout · card, transfer or USSD</p>
                             </ActionForm>
                           ) : (
-                            <p className="rounded-xl border bg-muted/20 p-3 text-xs text-muted-foreground">
+                            <p className="rounded-xl border bg-milk p-3 text-xs text-muted-foreground">
                               {inv.status === "paid" ? "This invoice is fully paid. Thank you." : "This invoice has been voided."}
                             </p>
                           )}
@@ -164,7 +164,7 @@ export default async function ParentFeesPage({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-sm">
                   <thead>
-                    <tr className="bg-muted/50 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <tr className="bg-milk-deep/60 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       <th className="px-4 py-2.5">Date</th>
                       <th className="px-4 py-2.5">Student</th>
                       <th className="px-4 py-2.5">Invoice</th>
@@ -187,7 +187,7 @@ export default async function ParentFeesPage({
                         <td className="px-4 py-2.5"><Pill tone={statusTone(p.status)}>{pretty(p.status)}</Pill></td>
                         <td className="px-4 py-2.5">
                           {p.status === "success" ? (
-                            <a href={`/api/receipts/${p.id}/pdf`} target="_blank" rel="noreferrer" className="text-xs font-bold text-[hsl(var(--brand))] hover:underline">Download</a>
+                            <a href={`/api/receipts/${p.id}/pdf`} target="_blank" rel="noreferrer" className="text-xs font-bold text-[rgb(var(--brand))] hover:underline">Download</a>
                           ) : (
                             <span className="text-xs text-muted-foreground">—</span>
                           )}

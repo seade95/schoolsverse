@@ -28,7 +28,7 @@ export function LoginForm({ schoolSlug, portal, next }: { schoolSlug?: string; p
             type="button"
             onClick={() => setShow((s) => !s)}
             aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-lightgreen-50 hover:text-foreground"
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -36,9 +36,9 @@ export function LoginForm({ schoolSlug, portal, next }: { schoolSlug?: string; p
       </Field>
       <div className="flex items-center justify-between">
         <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-          <input type="checkbox" name="remember" className="h-4 w-4 rounded border-input accent-[hsl(var(--brand))]" /> Remember me
+          <input type="checkbox" name="remember" className="h-4 w-4 rounded border-input accent-[rgb(var(--brand))]" /> Remember me
         </label>
-        <Link href="/forgot-password" className="text-sm font-semibold text-[hsl(var(--brand))] hover:underline">
+        <Link href="/forgot-password" className="text-sm font-semibold text-[rgb(var(--brand))] hover:underline">
           Forgot password?
         </Link>
       </div>
@@ -67,15 +67,15 @@ export function DemoAccounts({ accounts }: { accounts: DemoAccount[] }) {
   };
   return (
     <div className="mt-6">
-      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Demo accounts — tap to fill</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Demo accounts — tap to fill</p>
       <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
         {accounts.map((a) => (
           <button
             key={a.email}
             type="button"
             onClick={() => fill(a)}
-            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors hover:bg-muted ${
-              active === a.email ? "border-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.06)]" : "bg-background"
+            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors hover:bg-lightgreen-50 ${
+              active === a.email ? "border-[rgb(var(--brand))] bg-[rgb(var(--brand) / 0.06)]" : "bg-milk"
             }`}
           >
             <span>

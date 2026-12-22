@@ -87,12 +87,12 @@ export default async function AdminFeesPage({
             </div>
             <div className="sv-card p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collected</p>
-              <p className="mt-2 text-2xl font-extrabold text-emerald-600">{formatMoney(paid, currency)}</p>
+              <p className="mt-2 text-2xl font-extrabold text-primary">{formatMoney(paid, currency)}</p>
               <p className="mt-1 text-xs text-muted-foreground">{billed ? Math.round((paid / billed) * 100) : 0}% of billed</p>
             </div>
             <div className="sv-card p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Outstanding</p>
-              <p className="mt-2 text-2xl font-extrabold text-rose-600">{formatMoney(outstanding, currency)}</p>
+              <p className="mt-2 text-2xl font-extrabold text-danger">{formatMoney(outstanding, currency)}</p>
               <p className="mt-1 text-xs text-muted-foreground">{payable.length} unpaid / partial</p>
             </div>
           </div>

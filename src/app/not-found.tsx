@@ -22,7 +22,7 @@ export default function RootNotFound() {
           <Link href="/" className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground">
             Go to {BRAND.name}
           </Link>
-          <Link href="/s/demo" className="inline-flex h-11 items-center justify-center rounded-xl border px-5 text-sm font-bold hover:bg-muted">
+          <Link href="/s/demo" className="inline-flex h-11 items-center justify-center rounded-xl border px-5 text-sm font-bold hover:bg-lightgreen-50">
             Visit the demo school
           </Link>
         </div>

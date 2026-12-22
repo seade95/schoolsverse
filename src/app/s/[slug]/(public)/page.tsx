@@ -9,7 +9,6 @@ import { announcements, cmsContent, events, faqs, galleryItems, newsPosts, staff
 import { LEVELS } from "@/lib/levels";
 import { formatDate, formatDateTime, truncate } from "@/lib/utils";
 import { Img } from "@/components/img";
-import { brandGradient } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +66,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
   const totalStudents = Math.max(Number(studentCount[0]?.n ?? 0), 250);
   const totalStaff = Math.max(Number(staffCount[0]?.n ?? 0), 20);
   const levels = ctx.levels.length ? ctx.levels : (["primary"] as const);
-  const heroImage = "/images/hero-classroom.jpg";
+  const heroImage = ((hero as HeroContent & { image?: string }).image || "/images/hero-classroom.jpg");
   const heroTitle = hero.title || `Welcome to ${school.name}`;
   const heroSub = hero.subtitle || school.motto || "A place where every child discovers their potential.";
   const [titleLead, ...restTitle] = heroTitle.split(" ");
@@ -96,78 +95,97 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* ---------------------------------- Hero ---------------------------------- */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10" style={{ background: `linear-gradient(160deg, hsl(var(--brand) / 0.12) 0%, hsl(var(--background)) 45%, hsl(var(--brand-2) / 0.10) 100%)` }} aria-hidden />
-        <div className="pointer-events-none absolute inset-0 -z-10 sv-grid-bg opacity-40" aria-hidden />
-        <div className="pointer-events-none absolute -right-32 -top-24 -z-10 h-96 w-96 rounded-full opacity-25 blur-3xl" style={{ background: brandGradient(school) }} aria-hidden />
-        <div className="sv-container grid items-center gap-12 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+      <section className="relative overflow-hidden bg-green-900">
+        <div className="absolute inset-0">
+          <Img
+            src={heroImage}
+            smSrc={heroImage.replace(".jpg", "-sm.jpg")}
+            alt={`Students at ${school.name}`}
+            width={1600}
+            height={1000}
+            sizes="100vw"
+            priority
+            className="h-full w-full object-cover"
+            wrapperClassName="h-full"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-green-900 via-green-900/85 to-green-900/30" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-t from-green-900/75 via-transparent to-green-900/25" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 sv-grid-bg opacity-20" aria-hidden />
+        <div className="sv-container relative grid items-center gap-10 py-16 lg:grid-cols-[1.08fr_0.92fr] lg:py-24">
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--brand)/0.25)] bg-background/70 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))] backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-chip border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-lightgreen-100 backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[hsl(var(--brand))] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[hsl(var(--brand))]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lightgreen-300 opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-lightgreen-300" />
               </span>
               {school.status === "active" ? `Admissions open · ${year}/${year + 1} session` : "Welcome"}
             </span>
-            <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl xl:text-6xl">
-              <span className="text-[hsl(var(--brand))]">{titleLead}</span> {restTitle.join(" ")}
+            <h1 className="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl xl:text-6xl">
+              <span className="text-lightgreen-300">{titleLead}</span> {restTitle.join(" ")}
             </h1>
-            <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{heroSub}</p>
+            <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-lightgreen-100/90 sm:text-lg">{heroSub}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={ctaHref}
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-[hsl(var(--brand))] px-6 text-sm font-bold text-[hsl(var(--brand-foreground))] shadow-glow transition-transform hover:-translate-y-0.5"
+                className="inline-flex h-12 items-center gap-2 rounded-control bg-brand px-6 text-sm font-bold text-brand-foreground shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 {hero.ctaLabel || "Apply for admission"} <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href={`${base}/about`} className="inline-flex h-12 items-center gap-2 rounded-xl border bg-background/70 px-6 text-sm font-bold backdrop-blur hover:bg-muted">
+              <Link
+                href={`${base}/about`}
+                className="inline-flex h-12 items-center gap-2 rounded-control border border-white/30 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur transition-colors hover:bg-white/20"
+              >
                 Discover our school
               </Link>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-3">
               {[
                 { label: "Learners", value: `${totalStudents}+` },
                 { label: "Educators & staff", value: `${totalStaff}+` },
                 { label: "School levels", value: String(levels.length) },
               ].map((s) => (
-                <div key={s.label} className="rounded-2xl border bg-card/70 px-4 py-3 shadow-soft backdrop-blur">
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</dt>
-                  <dd className="mt-1 text-2xl font-extrabold tracking-tight text-[hsl(var(--brand))]">{s.value}</dd>
+                <div key={s.label} className="rounded-card border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-lightgreen-100/80">{s.label}</dt>
+                  <dd className="mt-1 text-2xl font-extrabold tracking-tight text-white">{s.value}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="relative">
-            <div className="relative overflow-hidden rounded-[2rem] border-4 border-background shadow-lift">
-              <Img src={heroImage} smSrc="/images/hero-classroom-sm.jpg" alt={`Students at ${school.name}`} width={1200} height={800} sizes="(max-width: 1024px) 100vw, 50vw" priority wrapperClassName="rounded-[1.7rem]" />
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" aria-hidden />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2 text-white">
-                <MapPin className="h-4 w-4" />
-                <span className="text-sm font-semibold">{[school.address, school.city, school.state].filter(Boolean).join(", ") || "Nigeria"}</span>
-              </div>
-            </div>
-            <div className="absolute -left-3 top-6 hidden animate-float rounded-2xl border bg-card/95 p-3.5 shadow-lift backdrop-blur sm:block">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.12)] text-[hsl(var(--brand))]">
-                  <BadgeCheck className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold">WAEC &amp; NECO ready</p>
-                  <p className="text-[11px] text-muted-foreground">From Primary to SS 3</p>
+          <div className="relative hidden lg:block">
+            <div className="ml-auto max-w-sm rounded-media border border-white/20 bg-white/95 p-5 text-ink shadow-lift backdrop-blur">
+              <div className="flex items-center gap-3">
+                {school.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={school.logoUrl} alt="" className="h-11 w-11 rounded-card object-cover" />
+                ) : (
+                  <span className="flex h-11 w-11 items-center justify-center rounded-card bg-[rgb(var(--brand))] text-sm font-extrabold text-[rgb(var(--brand-foreground))]">
+                    {school.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-extrabold text-ink">{school.name}</p>
+                  <p className="truncate text-xs text-ink-muted">{[school.city, school.state].filter(Boolean).join(", ") || "Nigeria"}</p>
                 </div>
               </div>
-            </div>
-            <div className="absolute -bottom-5 -right-2 hidden animate-float-slow rounded-2xl border bg-card/95 p-3.5 shadow-lift backdrop-blur sm:block">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-amber-600">
-                  <Star className="h-5 w-5 fill-current" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold">Parent portal</p>
-                  <p className="text-[11px] text-muted-foreground">Results, fees &amp; updates 24/7</p>
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="rounded-card border border-border bg-milk p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Admissions</p>
+                  <p className="mt-1 text-lg font-extrabold text-green-700">Open</p>
+                </div>
+                <div className="rounded-card border border-border bg-lightgreen-50 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Portal access</p>
+                  <p className="mt-1 text-lg font-extrabold text-green-900">24/7</p>
                 </div>
               </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-chip bg-lightgreen-300 px-2.5 py-1 text-[11px] font-bold text-green-900">WAEC &amp; NECO ready</span>
+                <span className="rounded-chip bg-lightgreen-100 px-2.5 py-1 text-[11px] font-bold text-green-900">Parent portal</span>
+              </div>
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-muted">
+                <MapPin className="h-3.5 w-3.5 text-green-700" /> {[school.address, school.city, school.state].filter(Boolean).join(", ") || "Nigeria"}
+              </p>
             </div>
           </div>
         </div>
@@ -175,9 +193,9 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
 
       {/* --------------------------------- Announcement --------------------------------- */}
       {announcementsRows.length ? (
-        <section aria-label="School announcements" className="border-y bg-[hsl(var(--brand)/0.05)]">
+        <section aria-label="School announcements" className="border-y border-border bg-lightgreen-50">
           <div className="sv-container flex flex-col gap-2 py-3.5 text-sm sm:flex-row sm:items-center">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[hsl(var(--brand))] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand-foreground))]">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[rgb(var(--brand))] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand-foreground))]">
               <Sparkles className="h-3.5 w-3.5" /> Notice board
             </span>
             <p className="min-w-0 truncate font-semibold">{announcementsRows[0].title}</p>
@@ -187,17 +205,17 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
       ) : null}
 
       {/* ---------------------------------- About ---------------------------------- */}
-      <section className="py-20">
+      <section className="bg-white py-20">
         <div className="sv-container grid items-center gap-12 lg:grid-cols-2">
           <div className="relative order-2 lg:order-1">
             <Img src="/images/about-school.jpg" smSrc="/images/about-school-sm.jpg" alt={`${school.name} pupils`} width={1200} height={900} sizes="(max-width: 1024px) 100vw, 50vw" wrapperClassName="rounded-[2rem] shadow-lift" />
-            <div className="absolute -bottom-6 -right-3 rounded-2xl bg-[hsl(var(--brand))] p-5 text-[hsl(var(--brand-foreground))] shadow-glow sm:right-6">
+            <div className="absolute -bottom-6 -right-3 rounded-2xl bg-[rgb(var(--brand))] p-5 text-[rgb(var(--brand-foreground))] shadow-glow sm:right-6">
               <p className="text-3xl font-extrabold leading-none">{year - 2004 > 0 ? year - 2004 : 10}+</p>
               <p className="mt-1 text-xs font-semibold uppercase tracking-wider opacity-85">Years of excellence</p>
             </div>
           </div>
           <div className="order-1 lg:order-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">About {school.name}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">About {school.name}</p>
             <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{about.title || `Welcome to ${school.name}`}</h2>
             <div className="mt-4 space-y-3 text-pretty leading-relaxed text-muted-foreground">
               {(about.body || school.motto || "").split(/\n\n+/).slice(0, 2).map((para, i) => (
@@ -208,12 +226,12 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
               <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                 {why.items.slice(0, 6).map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm font-medium">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--brand))]" /> {item}
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--brand))]" /> {item}
                   </li>
                 ))}
               </ul>
             ) : null}
-            <Link href={`${base}/about`} className="mt-8 inline-flex items-center gap-1.5 text-sm font-bold text-[hsl(var(--brand))] hover:underline">
+            <Link href={`${base}/about`} className="mt-8 inline-flex items-center gap-1.5 text-sm font-bold text-[rgb(var(--brand))] hover:underline">
               Learn more about us <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -221,10 +239,10 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
       </section>
 
       {/* ---------------------------------- Levels ---------------------------------- */}
-      <section id="levels" className="scroll-mt-24 bg-muted/40 py-20">
+      <section id="levels" className="scroll-mt-24 bg-lightgreen-50 py-20">
         <div className="sv-container">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">From creche to senior secondary</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">From creche to senior secondary</p>
             <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">A seamless journey through every stage</h2>
             <p className="mt-3 text-muted-foreground">Each level has its own curriculum, assessment style and caring teachers who know your child by name.</p>
           </div>
@@ -236,7 +254,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
                 <article key={key} className="group overflow-hidden rounded-3xl border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift">
                   <div className="relative">
                     <Img src={def.image} smSrc={def.image.replace(".jpg", "-sm.jpg")} alt={def.label} width={800} height={520} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="transition-transform duration-500 group-hover:scale-105" />
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-bold text-[hsl(var(--brand))] backdrop-blur">
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[rgb(var(--brand))] backdrop-blur">
                       <LIcon className="h-3.5 w-3.5" /> {def.label}
                     </span>
                   </div>
@@ -250,7 +268,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
                         </span>
                       ))}
                     </div>
-                    <Link href={`${base}/admissions`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[hsl(var(--brand))] hover:underline">
+                    <Link href={`${base}/admissions`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[rgb(var(--brand))] hover:underline">
                       Apply for {def.shortLabel} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -263,16 +281,16 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
 
       {/* --------------------------------- Facilities --------------------------------- */}
       {facilities.items?.length ? (
-        <section className="py-20">
+        <section className="bg-white py-20">
           <div className="sv-container">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Campus &amp; facilities</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Campus &amp; facilities</p>
               <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">An environment built for learning and growth</h2>
             </div>
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {facilities.items.slice(0, 6).map((item, i) => (
                 <div key={item} className="flex items-start gap-3.5 rounded-2xl border bg-card p-5 shadow-soft">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
                     {[Library, Sparkles, Trophy, HeartPulse, BookOpen, Users][i % 6] ? (() => { const I = [Library, Sparkles, Trophy, HeartPulse, BookOpen, Users][i % 6]; return <I className="h-5 w-5" />; })() : null}
                   </span>
                   <p className="pt-2 text-sm font-semibold leading-snug">{item}</p>
@@ -284,15 +302,15 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
       ) : null}
 
       {/* --------------------------------- News & events --------------------------------- */}
-      <section className="bg-muted/40 py-20">
+      <section className="bg-milk py-20">
         <div className="sv-container grid gap-12 lg:grid-cols-[1.6fr_1fr]">
           <div>
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">News &amp; stories</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">News &amp; stories</p>
                 <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Latest from our school</h2>
               </div>
-              <Link href={`${base}/news`} className="hidden shrink-0 items-center gap-1 text-sm font-bold text-[hsl(var(--brand))] hover:underline sm:inline-flex">
+              <Link href={`${base}/news`} className="hidden shrink-0 items-center gap-1 text-sm font-bold text-[rgb(var(--brand))] hover:underline sm:inline-flex">
                 All news <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -304,14 +322,14 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
                       <Img src={post.coverImage || "/images/news-reading.jpg"} smSrc={(post.coverImage || "/images/news-reading.jpg").replace(".jpg", "-sm.jpg")} alt={post.title} width={800} height={500} sizes="(max-width: 640px) 100vw, 33vw" className="transition-transform duration-500 group-hover:scale-105" />
                     </Link>
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[hsl(var(--brand))]">{formatDate(post.publishedAt ?? post.createdAt)}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[rgb(var(--brand))]">{formatDate(post.publishedAt ?? post.createdAt)}</p>
                       <h3 className="mt-1.5 text-base font-extrabold leading-snug">
-                        <Link href={`${base}/news/${post.slug}`} className="hover:text-[hsl(var(--brand))]">
+                        <Link href={`${base}/news/${post.slug}`} className="hover:text-[rgb(var(--brand))]">
                           {post.title}
                         </Link>
                       </h3>
                       <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{post.excerpt}</p>
-                      <Link href={`${base}/news/${post.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[hsl(var(--brand))]">
+                      <Link href={`${base}/news/${post.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[rgb(var(--brand))]">
                         Read story <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </div>
@@ -324,7 +342,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
           </div>
 
           <aside>
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">What&rsquo;s coming up</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">What&rsquo;s coming up</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Upcoming events</h2>
             <div className="mt-8 space-y-4">
               {upcomingEvents.length ? (
@@ -332,7 +350,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
                   const d = new Date(ev.startsAt);
                   return (
                     <div key={ev.id} className="flex gap-4 rounded-2xl border bg-card p-4 shadow-soft">
-                      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]">
+                      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]">
                         <span className="text-[10px] font-bold uppercase tracking-wider opacity-85">{d.toLocaleString("en-NG", { month: "short", timeZone: "UTC" })}</span>
                         <span className="text-2xl font-extrabold leading-none">{d.toLocaleString("en-NG", { day: "numeric", timeZone: "UTC" })}</span>
                       </div>
@@ -353,7 +371,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
               ) : (
                 <p className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">No upcoming events right now. Check back soon!</p>
               )}
-              <Link href={`${base}/events`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[hsl(var(--brand))] hover:underline">
+              <Link href={`${base}/events`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[rgb(var(--brand))] hover:underline">
                 <CalendarDays className="h-4 w-4" /> View full calendar
               </Link>
             </div>
@@ -363,14 +381,14 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
 
       {/* ---------------------------------- Gallery ---------------------------------- */}
       {gallery.length ? (
-        <section className="py-20">
+        <section className="bg-white py-20">
           <div className="sv-container">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Life at {school.name}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Life at {school.name}</p>
                 <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Moments from our campus</h2>
               </div>
-              <Link href={`${base}/gallery`} className="hidden shrink-0 items-center gap-1 text-sm font-bold text-[hsl(var(--brand))] hover:underline sm:inline-flex">
+              <Link href={`${base}/gallery`} className="hidden shrink-0 items-center gap-1 text-sm font-bold text-[rgb(var(--brand))] hover:underline sm:inline-flex">
                 Full gallery <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -378,7 +396,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
               {gallery.slice(0, 8).map((g, i) => (
                 <Link key={g.id} href={`${base}/gallery`} className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 5 ? "md:col-span-2 md:row-span-2" : ""}`}>
                   <Img src={g.imageUrl} smSrc={g.imageUrl.replace(".jpg", "-sm.jpg")} alt={g.title} width={800} height={600} sizes="(max-width: 768px) 50vw, 25vw" className="transition-transform duration-500 group-hover:scale-105" wrapperClassName="h-full" />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-sm font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-green-900/85 to-transparent px-4 pb-3 pt-10 text-sm font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
                     {g.title}
                   </span>
                 </Link>
@@ -390,19 +408,19 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
 
       {/* -------------------------------- Testimonials -------------------------------- */}
       {quotes.length ? (
-        <section className="bg-muted/40 py-20">
+        <section className="bg-lightgreen-50 py-20">
           <div className="sv-container">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Voices from our community</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Voices from our community</p>
               <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">Parents and alumni trust {school.name}</h2>
             </div>
             <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {quotes.slice(0, 3).map((t) => (
                 <figure key={t.id} className="relative flex flex-col rounded-3xl border bg-card p-6 shadow-soft">
-                  <Quote className="h-8 w-8 text-[hsl(var(--brand)/0.25)]" />
+                  <Quote className="h-8 w-8 text-[rgb(var(--brand) / 0.25)]" />
                   <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">&ldquo;{t.quote}&rdquo;</blockquote>
                   <figcaption className="mt-5 flex items-center gap-3 border-t pt-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[hsl(var(--brand)/0.12)] text-sm font-extrabold text-[hsl(var(--brand))]">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgb(var(--brand) / 0.12)] text-sm font-extrabold text-[rgb(var(--brand))]">
                       {t.author.split(" ").slice(0, 2).map((w) => w[0]).join("")}
                     </span>
                     <span>
@@ -419,14 +437,14 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
 
       {/* ------------------------------------ FAQ ------------------------------------ */}
       {faqRows.length ? (
-        <section className="py-20">
+        <section className="bg-white py-20">
           <div className="sv-container grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Questions &amp; answers</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Questions &amp; answers</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Frequently asked questions</h2>
               <p className="mt-3 text-muted-foreground">
                 Can&rsquo;t find what you need? Our admissions team is happy to help —{" "}
-                <Link href={`${base}/contact`} className="font-semibold text-[hsl(var(--brand))] hover:underline">
+                <Link href={`${base}/contact`} className="font-semibold text-[rgb(var(--brand))] hover:underline">
                   contact us
                 </Link>
                 .
@@ -437,7 +455,7 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
                 <details key={f.id} className="group rounded-2xl border bg-card px-5 py-4 shadow-soft open:shadow-lift">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold">
                     {f.question}
-                    <ChevronDown className="h-4 w-4 shrink-0 text-[hsl(var(--brand))] transition-transform group-open:rotate-180" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-[rgb(var(--brand))] transition-transform group-open:rotate-180" />
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.answer}</p>
                 </details>
@@ -448,24 +466,25 @@ export default async function SchoolHomePage({ params }: { params: Promise<{ slu
       ) : null}
 
       {/* ------------------------------------ CTA ------------------------------------ */}
-      <section className="pb-4">
+      <section className="bg-milk py-16">
         <div className="sv-container">
-          <div className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-center text-white sm:px-12" style={{ background: brandGradient(school, 120) }}>
+          <div className="relative overflow-hidden rounded-media bg-green-900 px-6 py-14 text-center text-white shadow-lift sm:px-12">
             <div className="pointer-events-none absolute inset-0 sv-grid-bg opacity-15" aria-hidden />
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/20 blur-3xl" aria-hidden />
-            <h2 className="relative text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">Give your child a place to thrive</h2>
-            <p className="relative mx-auto mt-3 max-w-xl text-white/85">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lightgreen-300/20 blur-3xl" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-lightgreen-300/15 blur-3xl" aria-hidden />
+            <h2 className="relative font-display text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Give your child a place to thrive</h2>
+            <p className="relative mx-auto mt-3 max-w-xl text-lightgreen-100/90">
               Applications for the {year}/{year + 1} academic session are open. Apply online in minutes and track your child&rsquo;s admission status.
             </p>
             <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-              <Link href={`${base}/apply`} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-slate-900 shadow-lift transition-transform hover:-translate-y-0.5">
+              <Link href={`${base}/apply`} className="inline-flex h-12 items-center gap-2 rounded-control bg-lightgreen-300 px-6 text-sm font-bold text-green-900 shadow-lift transition-transform hover:-translate-y-0.5 hover:bg-lightgreen-100">
                 Start your application <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href={`${base}/contact`} className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur hover:bg-white/20">
+              <Link href={`${base}/contact`} className="inline-flex h-12 items-center gap-2 rounded-control border border-white/40 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur hover:bg-white/20">
                 <Phone className="h-4 w-4" /> Talk to admissions
               </Link>
             </div>
-            <p className="relative mt-6 inline-flex items-center gap-2 text-xs text-white/70">
+            <p className="relative mt-6 inline-flex items-center gap-2 text-xs text-lightgreen-100/80">
               <Wallet className="h-3.5 w-3.5" /> Transparent fees · Online payment · Parent portal included
             </p>
           </div>

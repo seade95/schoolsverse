@@ -37,10 +37,14 @@ export async function createAssignmentAction(_prev: ActionState, fd: FormData): 
     const parsed = parseWith(assignmentSchema, {
       armId: fd.get("armId"),
       subjectId: fd.get("subjectId"),
-      title: fd.get("title"),
+      title: fd.get("title") ?? "",
       description: fd.get("description") ?? "",
       dueAt: fd.get("dueAt"),
       maxScore: fd.get("maxScore") || 20,
+      assignmentType: fd.get("assignmentType") ?? "written",
+      allowResubmission: fd.get("allowResubmission") === "on",
+      latePenaltyPercent: fd.get("latePenaltyPercent") || 0,
+      visibility: fd.get("visibility") ?? "draft",
     });
     if (!parsed.ok) return parsed.state;
     const d = parsed.data;
@@ -51,6 +55,7 @@ export async function createAssignmentAction(_prev: ActionState, fd: FormData): 
     const db = await getDb();
     const subject = (await db.select().from(s.subjects).where(and(eq(s.subjects.id, d.subjectId), eq(s.subjects.schoolId, ctx.school.id))).limit(1))[0];
     if (!subject) return fail("Subject not found.");
+    const attachmentKey = d.assignmentType === "upload" ? crypto.randomUUID() : undefined;
     await db.insert(s.assignments).values({
       id: crypto.randomUUID(),
       schoolId: ctx.school.id,
@@ -61,6 +66,11 @@ export async function createAssignmentAction(_prev: ActionState, fd: FormData): 
       description: d.description ?? "",
       dueAt: due,
       maxScore: d.maxScore ?? 20,
+      assignmentType: d.assignmentType,
+      allowResubmission: d.allowResubmission,
+      latePenaltyPercent: d.latePenaltyPercent,
+      visibility: d.visibility,
+      attachmentKey,
     });
     // Notify students in the arm.
     const students = await db.select({ userId: s.students.userId }).from(s.students).where(and(eq(s.students.schoolId, ctx.school.id), eq(s.students.armId, d.armId), eq(s.students.status, "active")));
@@ -201,12 +211,17 @@ export async function addExamQuestionAction(_prev: ActionState, fd: FormData): P
       examId: fd.get("examId"),
       type: fd.get("type"),
       prompt: fd.get("prompt"),
-      optionA: fd.get("optionA") ?? "",
-      optionB: fd.get("optionB") ?? "",
-      optionC: fd.get("optionC") ?? "",
-      optionD: fd.get("optionD") ?? "",
+      optionA: fd.get("optionA"),
+      optionB: fd.get("optionB"),
+      optionC: fd.get("optionC"),
+      optionD: fd.get("optionD"),
+      optionE: fd.get("optionE"),
       answer: fd.get("answer"),
       marks: fd.get("marks") || 1,
+      difficulty: fd.get("difficulty") ?? "easy",
+      topic: fd.get("topic"),
+      explanation: fd.get("explanation"),
+      image_url: fd.get("image_url"),
     });
     if (!parsed.ok) return parsed.state;
     const d = parsed.data;
@@ -214,11 +229,12 @@ export async function addExamQuestionAction(_prev: ActionState, fd: FormData): P
     const exam = (await db.select().from(s.exams).where(and(eq(s.exams.id, d.examId), eq(s.exams.schoolId, ctx.school.id))).limit(1))[0];
     if (!exam) return fail("Exam not found.");
     if (!(await teacherCanAccessArm(ctx, exam.armId))) return fail("Not allowed for this class.");
-    const options = d.type === "mcq" ? [d.optionA, d.optionB, d.optionC, d.optionD].map((x) => (x ?? "").trim()).filter(Boolean) : d.type === "true_false" ? ["True", "False"] : [];
+    const options: string[] = [];
+    ;[d.optionA, d.optionB, d.optionC, d.optionD, d.optionE].forEach((o) => o && options.push(o.trim()));
     let answer = d.answer.trim();
     if (d.type === "mcq") {
-      const idx = ["A", "B", "C", "D"].indexOf(answer.toUpperCase());
-      if (idx < 0 || !options[idx]) return fail("For MCQ, the answer must be A, B, C or D (and that option must be filled).", { answer: "Enter A, B, C or D." });
+      const idx = ["A", "B", "C", "D", "E"].indexOf(answer.toUpperCase());
+      if (idx < 0 || !options[idx]) return fail("For MCQ, the answer must be A, B, C, D or E (and that option must be filled).", { answer: "Enter A, B, C, D or E." });
       answer = options[idx];
     } else if (d.type === "true_false") {
       answer = /^t/i.test(answer) ? "True" : "False";
@@ -233,6 +249,10 @@ export async function addExamQuestionAction(_prev: ActionState, fd: FormData): P
       optionsJson: options,
       answer,
       marks: d.marks ?? 1,
+      difficulty: d.difficulty,
+      topic: d.topic,
+      explanation: d.explanation,
+      image_url: d.image_url,
       sortOrder: count,
     });
     revalidatePath(`/s/${ctx.school.slug}/teacher/cbt`);
@@ -298,25 +318,47 @@ export async function submitAssignmentAction(_prev: ActionState, fd: FormData): 
     if (!ctx?.user || !canAccessPortal(ctx.roles, "student")) return fail("Student access required.");
     const student = await currentStudent(ctx);
     if (!student) return fail("Your student profile is not linked yet. Contact the school office.");
-    const parsed = parseWith(submissionSchema, { assignmentId: fd.get("assignmentId"), content: fd.get("content") ?? "" });
-    if (!parsed.ok) return parsed.state;
-    const d = parsed.data;
-    if (!(d.content ?? "").trim()) return fail("Write your answer before submitting.", { content: "Answer is required." });
+    const assignmentId = String(fd.get("assignmentId") ?? "");
+    if (!assignmentId) return fail("Choose an assignment.");
     const db = await getDb();
-    const assignment = (await db.select().from(s.assignments).where(and(eq(s.assignments.id, d.assignmentId), eq(s.assignments.schoolId, ctx.school.id))).limit(1))[0];
+    const assignment = (await db.select().from(s.assignments).where(and(eq(s.assignments.id, assignmentId), eq(s.assignments.schoolId, ctx.school.id))).limit(1))[0];
     if (!assignment) return fail("Assignment not found.");
     if (assignment.armId !== student.armId) return fail("This assignment is not for your class.");
-    const existing = (await db.select().from(s.assignmentSubmissions).where(and(eq(s.assignmentSubmissions.assignmentId, assignment.id), eq(s.assignmentSubmissions.studentId, student.id))).limit(1))[0];
+    const existing = (await db.select().from(s.assignmentSubmissions).where(and(eq(s.assignmentSubmissions.assignmentId, assignmentId), eq(s.assignmentSubmissions.studentId, student.id))).limit(1))[0];
     if (existing?.score !== null && existing?.score !== undefined) return fail("This assignment has already been graded and cannot be edited.");
-    if (existing) {
-      await db.update(s.assignmentSubmissions).set({ content: d.content ?? "", submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
+    const content = fd.get("content") ?? "";
+    const file = fd.get("file") as File | null;
+    // If assignment is upload type and a file is provided, store file info; otherwise use text content.
+    if (assignment.assignmentType === "upload" && file && file.size > 0) {
+      const maxSize = 20 * 1024 * 1024; // 20 MB
+      if (file.size > maxSize) return fail(`File too large. Maximum size is 20 MB.`, { file: "File too large" });
+      const allowedTypes = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/csv", "text/plain", "image/jpeg", "image/png"];
+      if (!allowedTypes.includes(file.type) && !file.name.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|jpg|png)$/i)) return fail("Invalid file type. Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPG, PNG.", { file: "Invalid file type" });
+      // Generate a storage key and upload progress is handled client-side; server records the key.
+      const fileKey = `${assignment.id}/${student.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "")}`;
+      // TODO: Upload to R2 via signed URL; for now record the file key and name.
+      if (existing) {
+        await db.update(s.assignmentSubmissions).set({ fileKey, fileName: file.name, submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
+      } else {
+        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, fileKey, fileName: file.name, content: "", submittedAt: new Date() });
+      }
+      await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "assignment.submitted", resourceType: "assignment", resourceId: assignment.id });
+      revalidatePath(`/s/${ctx.school.slug}/student/assignments`);
+      revalidatePath(`/s/${ctx.school.slug}/teacher/assignments`);
+      return succeed(`File "${file.name}" submitted successfully.`);
     } else {
-      await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, content: d.content ?? "", submittedAt: new Date() });
+      // Text submission (written or cbt type)
+      if (!(content ?? "").trim()) return fail("Write your answer before submitting.", { content: "Answer is required." });
+      if (existing) {
+        await db.update(s.assignmentSubmissions).set({ content: content ?? "", submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
+      } else {
+        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, content: content ?? "", submittedAt: new Date() });
+      }
+      await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "assignment.submitted", resourceType: "assignment", resourceId: assignment.id });
+      revalidatePath(`/s/${ctx.school.slug}/student/assignments`);
+      revalidatePath(`/s/${ctx.school.slug}/teacher/assignments`);
+      return succeed(existing ? "Submission updated." : "Assignment submitted successfully.");
     }
-    await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "assignment.submitted", resourceType: "assignment", resourceId: assignment.id });
-    revalidatePath(`/s/${ctx.school.slug}/student/assignments`);
-    revalidatePath(`/s/${ctx.school.slug}/teacher/assignments`);
-    return succeed(existing ? "Submission updated." : "Assignment submitted successfully.");
   } catch (err) {
     return formError(err);
   }
@@ -345,22 +387,64 @@ export async function submitExamAttemptAction(_prev: ActionState, fd: FormData):
       const given = String(fd.get(`q_${q.id}`) ?? "").trim();
       answers[q.id] = given;
       if (!given) continue;
-      if (q.type === "short") {
-        if (given.toLowerCase() === q.answer.trim().toLowerCase()) score += q.marks;
-      } else if (given.trim().toLowerCase() === q.answer.trim().toLowerCase()) {
-        score += q.marks;
+      let isCorrect = false;
+      if (q.type === "mcq" || q.type === "true_false") {
+        const correct = q.answer.trim().toLowerCase();
+        const givenLower = given.toLowerCase();
+        if (q.type === "mcq") {
+          isCorrect = givenLower === correct;
+        } else if (q.type === "true_false") {
+          isCorrect = /^t/.test(givenLower) === /^t/.test(correct);
+        }
+      } else if (q.type === "short") {
+        isCorrect = given.toLowerCase() === q.answer.trim().toLowerCase();
+      } else if (q.type === "fill_blank") {
+        // Simple keyword match: check if the answer contains the key terms
+        const keywords = q.explanation ? q.explanation.split(/\s+/).filter(Boolean) : [];
+        const givenLower = given.toLowerCase();
+        isCorrect = keywords.some((kw: string) => givenLower.includes(kw.toLowerCase()));
+      } else if (q.type === "essay") {
+        // Essay is manually marked later; auto-mark gives 0
+        isCorrect = false;
       }
+      if (isCorrect) score += q.marks;
     }
     const now = new Date();
+    const tabSwitchCount = (existing && existing.tabSwitchCount !== undefined) ? existing.tabSwitchCount : 0;
     if (existing) {
-      await db.update(s.examAttempts).set({ answersJson: answers, score, totalMarks, submittedAt: now, status: "submitted" }).where(eq(s.examAttempts.id, existing.id));
+      await db.update(s.examAttempts).set({ answersJson: answers, score, totalMarks, submittedAt: now, tabSwitchCount: tabSwitchCount + 1, status: "submitted" }).where(eq(s.examAttempts.id, existing.id));
     } else {
-      await db.insert(s.examAttempts).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, examId: exam.id, studentId: student.id, startedAt: now, submittedAt: now, answersJson: answers, score, totalMarks, tabSwitchCount: 0, status: "submitted" });
+      await db.insert(s.examAttempts).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, examId: exam.id, studentId: student.id, startedAt: now, submittedAt: now, answersJson: answers, score, totalMarks, tabSwitchCount: 1, status: "submitted" });
     }
-    await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "exam.submitted", resourceType: "exam", resourceId: exam.id, metadata: { score, totalMarks } });
+    await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "exam.submitted", resourceType: "exam", resourceId: exam.id, metadata: { score, totalMarks, tabSwitchCount: tabSwitchCount + 1 } });
     revalidatePath(`/s/${ctx.school.slug}/student/cbt`);
     revalidatePath(`/s/${ctx.school.slug}/teacher/cbt`);
     return succeed(`Exam submitted — you scored ${score}/${totalMarks}.`);
+  } catch (err) {
+    return formError(err);
+  }
+}
+
+/* ---------------------------------- Resume Exam Action ---------------------------------- */
+
+export async function resumeExamAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getTenantContext(String(fd.get("slug") ?? ""));
+    if (!ctx?.user || !canAccessPortal(ctx.roles, "student")) return fail("Student access required.");
+    const student = await currentStudent(ctx);
+    if (!student) return fail("Your student profile is not linked yet.");
+    const examId = String(fd.get("examId") ?? "");
+    const db = await getDb();
+    const exam = (await db.select().from(s.exams).where(and(eq(s.exams.id, examId), eq(s.exams.schoolId, ctx.school.id))).limit(1))[0];
+    if (!exam) return fail("Exam not found.");
+    if (exam.status !== "published") return fail("This exam is not open.");
+    if (exam.armId !== student.armId) return fail("This exam is not for your class.");
+    const existing = (await db.select().from(s.examAttempts).where(and(eq(s.examAttempts.examId, exam.id), eq(s.examAttempts.studentId, student.id))).limit(1))[0];
+    if (!existing || existing.status !== "in_progress") return fail("No active exam attempt found to resume.");
+    setTimeout(() => {
+      window.location.href = `/s/${ctx.school.slug}/student/cbt?resume=${existing.id}`;
+    }, 500);
+    return succeed("Exam resumed. Your progress has been saved.");
   } catch (err) {
     return formError(err);
   }

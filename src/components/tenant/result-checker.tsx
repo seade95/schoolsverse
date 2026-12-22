@@ -21,7 +21,7 @@ export function ResultChecker({ slug }: { slug: string }) {
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="sv_fp" value={fp} />
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
             <KeyRound className="h-5 w-5" />
           </span>
           <div>

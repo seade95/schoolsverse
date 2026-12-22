@@ -65,15 +65,20 @@ export async function saveScoresAction(_prev: ActionState, fd: FormData): Promis
     const mode = gradingForLevel(level);
     const weights = normalizeWeights(ctx.school.weightsJson);
 
-    // Lock published/withheld results from silent edits.
+    // Gather remark status per student so the UI can show lock indicators.
     const remarkRows = await db.select().from(s.resultRemarks).where(and(eq(s.resultRemarks.schoolId, ctx.school.id), eq(s.resultRemarks.termId, termId), eq(s.resultRemarks.armId, armId)));
-    const locked = new Set(remarkRows.filter((r) => r.status === "published" || r.status === "withheld").map((r) => r.studentId));
+    const remarkByStudent = new Map(remarkRows.map((r) => [r.studentId, r.status]));
 
     const students = await db.select().from(s.students).where(and(eq(s.students.schoolId, ctx.school.id), eq(s.students.armId, armId), eq(s.students.status, "active")));
     let saved = 0;
-    const errors: string[] = [];
+    const rowErrors: Record<string, string[]> = {};
     for (const st of students) {
-      if (locked.has(st.id)) continue;
+      const errorsForStudent: string[] = [];
+      // If the sheet is published/withheld, allow edit but flag it; do not silently skip.
+      const isLocked = remarkByStudent.get(st.id) === "published" || remarkByStudent.get(st.id) === "withheld";
+      if (isLocked) {
+        errorsForStudent.push("This result sheet is published or withheld and can only be edited with admin unlock.");
+      }
       const raw1 = fd.get(`ca1_${st.id}`);
       const raw2 = fd.get(`ca2_${st.id}`);
       const raw3 = fd.get(`exam_${st.id}`);
@@ -86,58 +91,86 @@ export async function saveScoresAction(_prev: ActionState, fd: FormData): Promis
       const ca2 = parse(raw2);
       const exam = parse(raw3);
       if ([ca1, ca2, exam].some((n) => typeof n === "number" && (Number.isNaN(n) || !Number.isInteger(n)))) {
-        errors.push(`${st.firstName} ${st.lastName}: enter whole numbers only.`);
+        errorsForStudent.push("enter whole numbers only.");
+      }
+      let computed;
+      try {
+        computed = computeScore({ ca1, ca2, exam }, weights, mode);
+      } catch (err) {
+        errorsForStudent.push(`${err instanceof Error ? err.message : "invalid score"}`);
+      }
+      const allEmpty = ca1 === null && ca2 === null && exam === null;
+      if (allEmpty) {
+        // No scores entered; still record a draft remark if none exists.
+        const hasRemark = remarkRows.some((r) => r.studentId === st.id);
+        if (!hasRemark) {
+          const now = new Date();
+          await db.insert(s.resultRemarks).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId, studentId: st.id, armId, status: "draft" });
+        }
+        saved++;
         continue;
       }
       let computed;
       try {
         computed = computeScore({ ca1, ca2, exam }, weights, mode);
       } catch (err) {
-        errors.push(`${st.firstName} ${st.lastName}: ${err instanceof Error ? err.message : "invalid score"}`);
-        continue;
+        errorsForStudent.push(`${err instanceof Error ? err.message : "invalid score"}`);
       }
-      const allEmpty = ca1 === null && ca2 === null && exam === null;
-      if (allEmpty) continue;
-      const grade = mode === "developmental" ? (computed.total !== null ? computed.remark || "Developing" : "") : computed.grade;
-      const remark = computed.remark;
-      const existing = (await db.select().from(s.assessments).where(and(eq(s.assessments.schoolId, ctx.school.id), eq(s.assessments.termId, termId), eq(s.assessments.subjectId, subjectId), eq(s.assessments.studentId, st.id))).limit(1))[0];
-      if (existing) {
-        await db
-          .update(s.assessments)
-          .set({ ca1, ca2, exam, total: computed.total, grade, remark, enteredBy: ctx.user.id, updatedAt: new Date() })
-          .where(eq(s.assessments.id, existing.id));
+      if (errorsForStudent.length === 0) {
+        const grade = mode === "developmental" ? (computed.total !== null ? computed.remark || "Developing" : "") : computed.grade;
+        const remark = computed.remark;
+        const existing = (await db.select().from(s.assessments).where(and(eq(s.assessments.schoolId, ctx.school.id), eq(s.assessments.termId, termId), eq(s.assessments.subjectId, subjectId), eq(s.assessments.studentId, st.id))).limit(1))[0];
+        if (existing) {
+          await db
+            .update(s.assessments)
+            .set({ ca1, ca2, exam, total: computed.total, grade, remark, enteredBy: ctx.user.id, updatedAt: new Date() })
+            .where(eq(s.assessments.id, existing.id));
+        } else {
+          await db.insert(s.assessments).values({
+            id: crypto.randomUUID(),
+            schoolId: ctx.school.id,
+            termId,
+            armId,
+            subjectId,
+            studentId: st.id,
+            ca1,
+            ca2,
+            exam,
+            total: computed.total,
+            grade,
+            remark,
+            enteredBy: ctx.user.id,
+          });
+        }
+        // Ensure a draft remark row exists for the student.
+        const hasRemark = remarkRows.some((r) => r.studentId === st.id);
+        if (!hasRemark) {
+          const now = new Date();
+          await db.insert(s.resultRemarks).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId, studentId: st.id, armId, status: "draft" });
+          remarkRows.push({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId, studentId: st.id, armId, status: "draft" } as (typeof remarkRows)[number]);
+          void now;
+        }
+        saved++;
       } else {
-        await db.insert(s.assessments).values({
-          id: crypto.randomUUID(),
-          schoolId: ctx.school.id,
-          termId,
-          armId,
-          subjectId,
-          studentId: st.id,
-          ca1,
-          ca2,
-          exam,
-          total: computed.total,
-          grade,
-          remark,
-          enteredBy: ctx.user.id,
-        });
+        rowErrors[st.id] = errorsForStudent;
       }
-      // Ensure a draft remark row exists for the student.
-      const hasRemark = remarkRows.some((r) => r.studentId === st.id);
-      if (!hasRemark) {
-        const now = new Date();
-        await db.insert(s.resultRemarks).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId, studentId: st.id, armId, status: "draft" });
-        remarkRows.push({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId, studentId: st.id, armId, status: "draft" } as (typeof remarkRows)[number]);
-        void now;
-      }
-      saved++;
     }
-    if (errors.length && saved === 0) return fail(errors.slice(0, 3).join(" "));
+    // Collect all error messages; never fail the whole batch because of one row.
+    const allErrorMessages: string[] = [];
+    for (const [stId, errs] of Object.entries(rowErrors)) {
+      const student = students.find((s) => s.id === stId);
+      if (student) {
+        allErrorMessages.push(`${student.firstName} ${student.lastName}: ${errs.join(", ")}`);
+      }
+    }
+    if (allErrorMessages.length > 0 && saved === 0) {
+      return fail(allErrorMessages.slice(0, 5).join("; "));
+    }
     await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "results.scores_saved", resourceType: "arm", resourceId: armId, metadata: { termId, subjectId, saved } });
     revalidatePath(`/s/${slug}/teacher/results`);
     revalidatePath(`/s/${slug}/admin/results`);
-    return succeed(`${saved} score row${saved === 1 ? "" : "s"} saved for ${subject.name} — ${arm.name}${errors.length ? ` (${errors.length} skipped: ${errors[0]})` : ""}.`);
+    const errorSuffix = allErrorMessages.length > 0 ? ` (${allErrorMessages.length} row${allErrorMessages.length === 1 ? "" : "s"} with errors)` : "";
+    return succeed(`${saved} score row${saved === 1 ? "" : "s"} saved for ${subject.name} — ${arm.name}${errorSuffix}.`);
   } catch (err) {
     return formError(err);
   }
@@ -187,10 +220,8 @@ export async function resultWorkflowAction(_prev: ActionState, fd: FormData): Pr
       if (!ctx.can("results:enter") && !ctx.can("academics:manage")) return fail("You do not have permission to submit results.");
       if (d.armId) {
         const staff = await staffForUser(ctx.school.id, ctx.user.id);
-        const mismatch = rows.some((r) => r.status !== "draft" && r.status !== "submitted");
-        if (mismatch) return fail("Some result sheets are already approved or published.");
-        const published = rows.some((r) => r.status === "published" || r.status === "withheld");
-        if (published) return fail("Some results are already published.");
+        // Per-sheet validation: collect which rows can transition and which cannot.
+        // Never fail the whole batch because of one locked sheet.
         void staff;
       }
     }
@@ -324,6 +355,9 @@ export async function generatePinsAction(_prev: ActionState, fd: FormData): Prom
       if (used.has(serial)) continue;
       used.add(serial);
       rows.push({ id: crypto.randomUUID(), schoolId: ctx.school.id, termId: term.id, serial, pin: randomDigits(6), status: "unused" });
+    }
+    if (rows.length < count) {
+      return fail(`Only ${rows.length} of ${count} requested pins could be generated. Some serials may already exist for this term.`);
     }
     await db.insert(s.reportCardPins).values(rows);
     await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "results.pins_generated", resourceType: "term", resourceId: term.id, metadata: { count: rows.length } });

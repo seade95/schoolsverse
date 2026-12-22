@@ -62,13 +62,13 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
 
       <section className="py-14">
         <div className="sv-container">
-          <div className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-[linear-gradient(135deg,hsl(var(--brand)),hsl(var(--brand-2)))] p-7 text-[hsl(var(--brand-foreground))] shadow-glow sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-[linear-gradient(135deg,rgb(var(--brand)),rgb(var(--brand-500)))] p-7 text-[rgb(var(--brand-foreground))] shadow-glow sm:flex-row sm:items-center">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight">Apply in minutes</h2>
               <p className="mt-1 text-sm opacity-85">Start your child&rsquo;s application today and receive an instant reference number.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href={`${base}/apply`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-5 text-sm font-bold text-slate-900">
+              <Link href={`${base}/apply`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-5 text-sm font-bold text-ink">
                 Start application <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href={`${base}/apply/status`} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/40 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur hover:bg-white/20">
@@ -81,7 +81,7 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map((s) => (
               <div key={s.title} className="rounded-3xl border bg-card p-5 shadow-soft">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
                   <s.icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 text-sm font-extrabold">{s.title}</h3>
@@ -92,7 +92,7 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      <section className="bg-muted/40 py-14">
+      <section className="bg-milk-deep/50 py-14">
         <div className="sv-container grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <h2 className="text-3xl font-extrabold tracking-tight">Levels &amp; entry points</h2>
@@ -137,7 +137,7 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
                 <ul className="mt-3 space-y-2">
                   {REQUIREMENTS.map((r) => (
                     <li key={r} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--brand))]" /> {r}
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--brand))]" /> {r}
                     </li>
                   ))}
                 </ul>
@@ -146,7 +146,7 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
 
             {currentSession ? (
               <div className="rounded-3xl border bg-card p-6 shadow-soft">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-[hsl(var(--brand))]">{currentSession.name} academic calendar</h3>
+                <h3 className="text-sm font-extrabold uppercase tracking-wider text-[rgb(var(--brand))]">{currentSession.name} academic calendar</h3>
                 <ul className="mt-4 space-y-3">
                   {termRows.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 text-sm">
@@ -170,10 +170,10 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
             Our admissions team can arrange a campus tour, answer questions about {ctx.levels.map((l) => levelLabel(l)).join(", ")} and help you choose the right class for your child.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`${base}/contact`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[hsl(var(--brand))] px-5 text-sm font-bold text-[hsl(var(--brand-foreground))] shadow-glow">
+            <Link href={`${base}/contact`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[rgb(var(--brand))] px-5 text-sm font-bold text-[rgb(var(--brand-foreground))] shadow-glow">
               Contact admissions <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href={`${base}/about`} className="inline-flex h-11 items-center rounded-xl border px-5 text-sm font-bold hover:bg-muted">
+            <Link href={`${base}/about`} className="inline-flex h-11 items-center rounded-xl border px-5 text-sm font-bold hover:bg-lightgreen-50">
               Learn about our school
             </Link>
           </div>

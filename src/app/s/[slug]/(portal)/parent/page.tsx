@@ -108,12 +108,12 @@ export default async function ParentHome({ params }: { params: Promise<{ slug: s
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Outstanding fees</span>
-                      <span className={childBalance > 0 ? "font-bold text-rose-600" : "font-semibold"}>{formatMoney(childBalance, ctx.school.currency)}</span>
+                      <span className={childBalance > 0 ? "font-bold text-danger" : "font-semibold"}>{formatMoney(childBalance, ctx.school.currency)}</span>
                     </div>
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <Link href={`${base}/results?child=${student.id}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Results</Link>
-                      <Link href={`${base}/fees?child=${student.id}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Fees</Link>
-                      <Link href={`${base}/children`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Profile</Link>
+                      <Link href={`${base}/results?child=${student.id}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Results</Link>
+                      <Link href={`${base}/fees?child=${student.id}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Fees</Link>
+                      <Link href={`${base}/children`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Profile</Link>
                     </div>
                   </div>
                 </Panel>
@@ -139,7 +139,7 @@ export default async function ParentHome({ params }: { params: Promise<{ slug: s
                 </ul>
               )}
               <div className="border-t px-5 py-3">
-                <Link href={`${base}/fees`} className="inline-flex items-center gap-1 text-xs font-bold text-[hsl(var(--brand))]">All invoices <ArrowRight className="h-3.5 w-3.5" /></Link>
+                <Link href={`${base}/fees`} className="inline-flex items-center gap-1 text-xs font-bold text-[rgb(var(--brand))]">All invoices <ArrowRight className="h-3.5 w-3.5" /></Link>
               </div>
             </Panel>
 
@@ -157,7 +157,7 @@ export default async function ParentHome({ params }: { params: Promise<{ slug: s
                 </ul>
               )}
               <div className="border-t px-5 py-3">
-                <Link href={`${base}/events`} className="inline-flex items-center gap-1 text-xs font-bold text-[hsl(var(--brand))]"><CalendarDays className="h-3.5 w-3.5" /> Full calendar <ArrowRight className="h-3.5 w-3.5" /></Link>
+                <Link href={`${base}/events`} className="inline-flex items-center gap-1 text-xs font-bold text-[rgb(var(--brand))]"><CalendarDays className="h-3.5 w-3.5" /> Full calendar <ArrowRight className="h-3.5 w-3.5" /></Link>
               </div>
             </Panel>
           </div>
@@ -169,7 +169,7 @@ export default async function ParentHome({ params }: { params: Promise<{ slug: s
               <ul className="divide-y">
                 {announcements.map((a) => (
                   <li key={a.id} className="px-5 py-3.5">
-                    <p className="text-sm font-bold"><Megaphone className="mr-1 inline h-3.5 w-3.5 text-[hsl(var(--brand))]" /> {a.title}</p>
+                    <p className="text-sm font-bold"><Megaphone className="mr-1 inline h-3.5 w-3.5 text-[rgb(var(--brand))]" /> {a.title}</p>
                     <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{a.body}</p>
                   </li>
                 ))}

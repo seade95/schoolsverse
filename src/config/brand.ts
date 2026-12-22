@@ -1,7 +1,9 @@
 /**
  * Single source of truth for the platform brand.
- * Change the values here to rebrand the entire platform.
+ * Colours come from src/lib/design-tokens.ts — never hard-code hex here.
  */
+import { PALETTE, DEFAULT_ACCENT } from "@/lib/design-tokens";
+
 export const BRAND = {
   name: "Schoolsverse",
   shortName: "Schoolsverse",
@@ -16,9 +18,12 @@ export const BRAND = {
   defaultCurrency: "NGN",
   locale: "en-NG",
   colors: {
-    brand: "#4f46e5",
-    brand2: "#7c3aed",
-    accent: "#f59e0b",
+    brand: DEFAULT_ACCENT,
+    brandDark: PALETTE.green900,
+    light: PALETTE.lightgreen100,
+    background: PALETTE.milk,
+    ink: PALETTE.ink,
+    accent: PALETTE.green500,
   },
   socials: {
     x: "https://x.com/schoolsverse",

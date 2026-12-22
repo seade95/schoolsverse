@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { LEVELS, DEFAULT_WEIGHTS, GRADE_BANDS, AFFECTIVE_TRAITS, PSYCHOMOTOR_SKILLS, type LevelKey } from "@/lib/levels";
 import { computeScore, average, remarkForAverage, round1 } from "@/lib/grading";
 import { randomDigits } from "@/lib/utils";
+import { PALETTE } from "@/lib/design-tokens";
 
 /* ----------------------------- deterministic RNG ----------------------------- */
 
@@ -46,7 +47,7 @@ export const DEMO_CREDENTIALS = {
 } as const;
 
 const STUDENT_NAMES: [string, string, "male" | "female"][] = [
-  // Adeyemi family (guardian 0 â€” demo parent)
+  // Adeyemi family (guardian 0 — demo parent)
   ["Tobi", "Adeyemi", "male"], // SS 2 A (demo student)
   ["Simi", "Adeyemi", "female"], // Primary 4 A (demo parent's second child)
   ["Kunle", "Adeyemi", "male"], // JSS 1 A
@@ -167,7 +168,7 @@ const PLAN_ROWS = [
     priceMonthly: 60000,
     priceAnnual: 600000,
     maxStudents: 1500,
-    features: ["Up to 1,500 students", "Everything in Basic", "CBT & quiz engine", "Assignments & e-learning", "Analytics & bulk report cards", "Custom domain", "Parentâ€“teacher messaging"],
+    features: ["Up to 1,500 students", "Everything in Basic", "CBT & quiz engine", "Assignments & e-learning", "Analytics & bulk report cards", "Custom domain", "Parent–teacher messaging"],
     sortOrder: 2,
   },
   {
@@ -253,9 +254,9 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
     phone: "+234 803 555 0142",
     email: "hello@sunrise.edu.ng",
     socialJson: { facebook: "https://facebook.com/sunriseacademy", instagram: "https://instagram.com/sunriseacademy", x: "https://x.com/sunriseacademy" },
-    primaryColor: "#0f766e",
-    secondaryColor: "#0369a1",
-    accentColor: "#f59e0b",
+    primaryColor: PALETTE.green700,
+    secondaryColor: PALETTE.green800,
+    accentColor: PALETTE.green500,
     timezone: "Africa/Lagos",
     currency: "NGN",
     calendarType: "terms",
@@ -376,7 +377,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
   }
   await chunkInsert(db, s.subjects, subjectRows);
 
-  /* ---------- class subjects (arm â†” subject â†” teacher) ---------- */
+  /* ---------- class subjects (arm ↔ subject ↔ teacher) ---------- */
   const classSubjectRows: { id: string; schoolId: string; armId: string; subjectId: string; teacherId: string }[] = [];
   const subjectsByArm = new Map<string, { id: string; name: string; code: string; teacherId: string }[]>();
   const sssSubjectCodes = new Set(["ENG", "MTH", "CIV", "BIO", "CHM", "PHY", "ECO", "GOV", "LIT", "COM", "ACC", "AGR", "CRS", "CMP"]);
@@ -442,7 +443,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
   }
   await db.insert(s.guardians).values(guardianRows.map((g) => ({ id: g.id, schoolId, userId: g.userId, firstName: g.first, lastName: g.last, relationship: g.relationship, phone: g.phone, email: g.email, occupation: g.occupation, address: "Lagos, Nigeria" })));
 
-  // Placement plan â€” one slot per student, in STUDENT_NAMES order
+  // Placement plan — one slot per student, in STUDENT_NAMES order
   const placements: { arm: string; stream?: "science" | "arts" | "commercial" | "general" }[] = [
     { arm: "SS 2 A", stream: "science" }, { arm: "Primary 4 A" }, { arm: "JSS 1 A" }, { arm: "KG 2 A" },
     { arm: "SS 2 A", stream: "science" }, { arm: "JSS 2 A" }, { arm: "Primary 5 A" }, { arm: "Nursery 2 A" },
@@ -636,7 +637,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
   await db.insert(s.discounts).values([
     { id: uid(), schoolId, name: "Sibling Discount", type: "percent", value: 5, code: "SIBLING", description: "5% off tuition for second and subsequent children in the same family.", isActive: true },
     { id: uid(), schoolId, name: "Staff Ward Scholarship", type: "percent", value: 25, code: "STAFF25", description: "25% scholarship for children of staff members.", isActive: true },
-    { id: uid(), schoolId, name: "Indigent Bursary", type: "fixed", value: 20000, code: "BURSARY", description: "Fixed â‚¦20,000 bursary award.", isActive: true },
+    { id: uid(), schoolId, name: "Indigent Bursary", type: "fixed", value: 20000, code: "BURSARY", description: "Fixed ₦20,000 bursary award.", isActive: true },
   ]);
 
   // first child per guardian pays full; subsequent children get 5% sibling discount
@@ -685,7 +686,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
   await db.insert(s.announcements).values([
     { id: uid(), schoolId, title: "First Term Report Cards Ready", body: "Dear parents, the First Term 2026/2027 report cards are now available on the parent portal. You can also check results with your scratch card PIN at /s/demo/check-result. Thank you for your continued partnership.", audienceRolesJson: ["parent", "student", "teacher"], pinned: true, authorId: adminUserId, publishedAt: dateMs("2026-12-16") },
     { id: uid(), schoolId, title: "Christmas Carol & End-of-Term Party", body: "Join us on Friday, 18th December 2026 at 10:00 AM in the school hall for our Christmas carol service and end-of-term party. Students should come in their house colours.", audienceRolesJson: ["parent", "student", "teacher", "school_admin"], pinned: false, authorId: adminUserId, publishedAt: dateMs("2026-12-08") },
-    { id: uid(), schoolId, title: "Staff Meeting â€” Results Approval", body: "All form teachers and subject teachers should submit their score sheets before Monday, 14th December. The academic board meets on Tuesday to approve and publish results.", audienceRolesJson: ["teacher", "school_admin", "principal"], pinned: false, authorId: adminUserId, publishedAt: dateMs("2026-12-05") },
+    { id: uid(), schoolId, title: "Staff Meeting — Results Approval", body: "All form teachers and subject teachers should submit their score sheets before Monday, 14th December. The academic board meets on Tuesday to approve and publish results.", audienceRolesJson: ["teacher", "school_admin", "principal"], pinned: false, authorId: adminUserId, publishedAt: dateMs("2026-12-05") },
     { id: uid(), schoolId, title: "Second Term Resumption", body: "Second Term resumes on Monday, 11th January 2027. Fee invoices for the term will be available on the portal from 4th January.", audienceRolesJson: ["parent", "student", "teacher", "school_admin"], pinned: false, authorId: adminUserId, publishedAt: dateMs("2026-12-01") },
   ]);
 
@@ -693,15 +694,15 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
     { id: uid(), schoolId, title: "Christmas Carol Service", description: "An evening of carols, drama and thanksgiving by our choir and drama club.", startsAt: dateMs("2026-12-18"), endsAt: new Date("2026-12-18T13:00:00Z"), location: "School Hall", coverImage: "/images/gallery-arts.jpg", audience: "all", createdBy: adminUserId },
     { id: uid(), schoolId, title: "Second Term Resumption", description: "All students resume for the Second Term of the 2026/2027 academic session.", startsAt: dateMs("2027-01-11"), location: "All classrooms", coverImage: "/images/about-school.jpg", audience: "all", createdBy: adminUserId },
     { id: uid(), schoolId, title: "Inter-House Sports Festival", description: "A day of athletics, football and cultural displays across the four houses.", startsAt: dateMs("2027-02-19"), location: "School Sports Field", coverImage: "/images/gallery-sports.jpg", audience: "all", createdBy: adminUserId },
-    { id: uid(), schoolId, title: "Open Day & Parentâ€“Teacher Conference", description: "Meet your child's teachers and review their progress for the term.", startsAt: dateMs("2027-03-12"), location: "School Auditorium", coverImage: "/images/portal-parent.jpg", audience: "parents", createdBy: adminUserId },
+    { id: uid(), schoolId, title: "Open Day & Parent–Teacher Conference", description: "Meet your child's teachers and review their progress for the term.", startsAt: dateMs("2027-03-12"), location: "School Auditorium", coverImage: "/images/portal-parent.jpg", audience: "parents", createdBy: adminUserId },
     { id: uid(), schoolId, title: "WAEC Mock Examination (SS 3)", description: "Mock exams for SS 3 students ahead of WAEC and NECO registrations.", startsAt: dateMs("2027-02-08"), location: "Exam Hall", coverImage: "/images/level-sss.jpg", audience: "students", createdBy: adminUserId },
   ]);
 
   await db.insert(s.newsPosts).values([
-    { id: uid(), schoolId, title: "Sunrise Academy Wins State Science Olympiad", slug: "state-science-olympiad-win", excerpt: "Our SS 2 science team brought home gold at the Lagos State Science Olympiad finals.", body: "Our team of four SS 2 students represented Sunrise Academy at the Lagos State Science Olympiad held at the University of Lagos.\n\nAfter three rounds of theory, practical and rapid-fire questions, our team emerged overall winners among 48 participating schools. The students received a trophy, medals and a â‚¦500,000 science equipment grant for the school.\n\nWe congratulate the students, their coaches Mr Peter Olaoye and Mrs Ruth Danjuma, and the Science Department on this outstanding achievement.", coverImage: "/images/news-science.jpg", status: "published", publishedAt: dateMs("2026-11-24"), authorId: adminUserId, seoTitle: "Sunrise Academy wins State Science Olympiad", seoDescription: "SS 2 science team brings home gold from the Lagos State Science Olympiad." },
+    { id: uid(), schoolId, title: "Sunrise Academy Wins State Science Olympiad", slug: "state-science-olympiad-win", excerpt: "Our SS 2 science team brought home gold at the Lagos State Science Olympiad finals.", body: "Our team of four SS 2 students represented Sunrise Academy at the Lagos State Science Olympiad held at the University of Lagos.\n\nAfter three rounds of theory, practical and rapid-fire questions, our team emerged overall winners among 48 participating schools. The students received a trophy, medals and a ₦500,000 science equipment grant for the school.\n\nWe congratulate the students, their coaches Mr Peter Olaoye and Mrs Ruth Danjuma, and the Science Department on this outstanding achievement.", coverImage: "/images/news-science.jpg", status: "published", publishedAt: dateMs("2026-11-24"), authorId: adminUserId, seoTitle: "Sunrise Academy wins State Science Olympiad", seoDescription: "SS 2 science team brings home gold from the Lagos State Science Olympiad." },
     { id: uid(), schoolId, title: "New ICT Laboratory Commissioned", slug: "new-ict-lab-commissioned", excerpt: "Forty new computers and a secure network now power our coding and CBT classes.", body: "Sunrise Academy has commissioned a fully refurbished ICT laboratory with 40 new desktop computers, interactive displays and a secure network.\n\nThe lab supports our Computer Studies curriculum from Primary 4 through SS 3, coding club sessions and all computer-based tests. The PTA and the board of governors contributed to this project.", coverImage: "/images/news-ict.jpg", status: "published", publishedAt: dateMs("2026-11-10"), authorId: adminUserId, seoTitle: "", seoDescription: "" },
     { id: uid(), schoolId, title: "Reading Week: Raising a Generation of Readers", slug: "reading-week-2026", excerpt: "Authors, storytellers and book drives made our annual reading week unforgettable.", body: "Our annual Reading Week brought authors, storytellers and a book drive to the school.\n\nSenior students partnered with Primary 1 pupils for a reading buddy programme, while the library added 250 new titles to its collection. Parents donated over 400 books during the book drive.", coverImage: "/images/news-reading.jpg", status: "published", publishedAt: dateMs("2026-10-28"), authorId: adminUserId, seoTitle: "", seoDescription: "" },
-    { id: uid(), schoolId, title: "Five Tips to Help Your Child Prepare for Exams", slug: "five-tips-exam-prep", excerpt: "Simple, practical ways parents can support effective revision at home.", body: "Exam season can be stressful for children. Here are five simple ways to help:\n\n1. Create a quiet, consistent revision spot.\n2. Break revision into 25-minute focused blocks with short breaks.\n3. Ask your child to teach you a topic â€” it is the best test of understanding.\n4. Encourage sleep and proper meals over late-night cramming.\n5. Praise effort and progress, not just scores.", coverImage: "/images/news-exam-prep.jpg", status: "published", publishedAt: dateMs("2026-12-02"), authorId: adminUserId, seoTitle: "", seoDescription: "" },
+    { id: uid(), schoolId, title: "Five Tips to Help Your Child Prepare for Exams", slug: "five-tips-exam-prep", excerpt: "Simple, practical ways parents can support effective revision at home.", body: "Exam season can be stressful for children. Here are five simple ways to help:\n\n1. Create a quiet, consistent revision spot.\n2. Break revision into 25-minute focused blocks with short breaks.\n3. Ask your child to teach you a topic — it is the best test of understanding.\n4. Encourage sleep and proper meals over late-night cramming.\n5. Praise effort and progress, not just scores.", coverImage: "/images/news-exam-prep.jpg", status: "published", publishedAt: dateMs("2026-12-02"), authorId: adminUserId, seoTitle: "", seoDescription: "" },
   ]);
 
   await db.insert(s.galleryItems).values([
@@ -723,7 +724,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
 
   await db.insert(s.faqs).values([
     { id: uid(), schoolId, question: "How do I apply for admission?", answer: "Click the Apply Online button at the top of this page, fill the level-aware application form and upload any required documents. You can track your application status with your reference number.", sortOrder: 1 },
-    { id: uid(), schoolId, question: "What levels do you offer?", answer: "We offer Creche, Kindergarten, Nursery, Primary (1â€“6), Junior Secondary (JSS 1â€“3) and Senior Secondary (SS 1â€“3) with Science, Arts and Commercial streams.", sortOrder: 2 },
+    { id: uid(), schoolId, question: "What levels do you offer?", answer: "We offer Creche, Kindergarten, Nursery, Primary (1–6), Junior Secondary (JSS 1–3) and Senior Secondary (SS 1–3) with Science, Arts and Commercial streams.", sortOrder: 2 },
     { id: uid(), schoolId, question: "How do I pay school fees?", answer: "Fees can be paid securely online (Paystack or Flutterwave) from the parent portal, by bank transfer with proof uploaded on the portal, or at the bursary. Receipts are generated automatically.", sortOrder: 3 },
     { id: uid(), schoolId, question: "When are report cards released?", answer: "Report cards are published on the parent and student portals a few days after the academic board approves results at the end of each term.", sortOrder: 4 },
     { id: uid(), schoolId, question: "Do you provide school transport?", answer: "Yes. We operate air-conditioned buses on three routes across Ikeja, Agege and Surulere. Parents can enrol their children during admission or through the registrar's office.", sortOrder: 5 },
@@ -734,7 +735,7 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
     { id: uid(), schoolId, section: "about", contentJson: { title: "A school built on knowledge, character and service", body: "Founded in 2004, Sunrise Academy has grown from a small nursery into a thriving all-through school serving over 400 learners. Our teachers are trained, caring and committed to helping every child discover their strengths.\n\nWe combine the Nigerian National Curriculum with project-based learning, digital literacy and strong pastoral care. Our graduates go on to excel in WAEC, NECO and universities around the world." }, isPublished: true },
     { id: uid(), schoolId, section: "why", contentJson: { items: ["Experienced, certified teachers", "Small class sizes with caring form teachers", "Safe, secure and well-equipped campus", "Strong WAEC and NECO results", "Digital report cards and parent portal", "Rich co-curricular and sports programme"] }, isPublished: true },
     { id: uid(), schoolId, section: "facilities", contentJson: { items: ["Modern ICT laboratory", "Well-stocked library", "Science and home economics labs", "Astro-turf football pitch and sports field", "Music and creative arts studio", "Sick bay with qualified nurse"] }, isPublished: true },
-    { id: uid(), schoolId, section: "seo", contentJson: { title: "Sunrise Academy, Ikeja â€” Creche, Primary & Secondary School in Lagos", description: "Sunrise Academy in Ikeja, Lagos offers Creche, Kindergarten, Nursery, Primary and Secondary education with strong WAEC results, modern facilities and a parent portal." }, isPublished: true },
+    { id: uid(), schoolId, section: "seo", contentJson: { title: "Sunrise Academy, Ikeja — Creche, Primary & Secondary School in Lagos", description: "Sunrise Academy in Ikeja, Lagos offers Creche, Kindergarten, Nursery, Primary and Secondary education with strong WAEC results, modern facilities and a parent portal." }, isPublished: true },
   ]);
 
   await db.insert(s.contactMessages).values([
@@ -793,8 +794,8 @@ export async function seedDemoSchool(db: AppDb): Promise<SeedResult> {
 
   const routeIds = [uid(), uid()];
   await db.insert(s.transportRoutes).values([
-    { id: routeIds[0], schoolId, name: "Ikeja â†’ Agege Route", vehicle: "Bus 1 (Toyota Coaster)", driverName: "Mr. Rasheed Ojo", driverPhone: "0803 555 1001", capacity: 24, stopsJson: ["Ikeja Along", "Oba Akran", "Agege Pen Cinema", "Dopemu"], fee: 35000, isActive: true },
-    { id: routeIds[1], schoolId, name: "Surulere â†’ Yaba Route", vehicle: "Bus 2 (Ford Transit)", driverName: "Mr. Emeka Duru", driverPhone: "0807 555 2002", capacity: 15, stopsJson: ["Ojuelegba", "Yaba", "Alagomeji", "Iponri"], fee: 30000, isActive: true },
+    { id: routeIds[0], schoolId, name: "Ikeja → Agege Route", vehicle: "Bus 1 (Toyota Coaster)", driverName: "Mr. Rasheed Ojo", driverPhone: "0803 555 1001", capacity: 24, stopsJson: ["Ikeja Along", "Oba Akran", "Agege Pen Cinema", "Dopemu"], fee: 35000, isActive: true },
+    { id: routeIds[1], schoolId, name: "Surulere → Yaba Route", vehicle: "Bus 2 (Ford Transit)", driverName: "Mr. Emeka Duru", driverPhone: "0807 555 2002", capacity: 15, stopsJson: ["Ojuelegba", "Yaba", "Alagomeji", "Iponri"], fee: 30000, isActive: true },
   ]);
   await db.insert(s.transportAssignments).values([
     { id: uid(), schoolId, studentId: students[1].id, routeId: routeIds[0], pickupPoint: "Ikeja Along" },

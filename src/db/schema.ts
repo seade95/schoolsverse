@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { PALETTE } from "@/lib/design-tokens";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /* -------------------------------------------------------------------------- */
@@ -48,9 +49,9 @@ export const schools = sqliteTable(
     onboardingDataJson: text("onboarding_data_json", { mode: "json" }).$type<Record<string, unknown>>().notNull().default({}),
     logoUrl: text("logo_url"),
     faviconUrl: text("favicon_url"),
-    primaryColor: text("primary_color").notNull().default("#4f46e5"),
-    secondaryColor: text("secondary_color").notNull().default("#7c3aed"),
-    accentColor: text("accent_color").notNull().default("#f59e0b"),
+    primaryColor: text("primary_color").notNull().default(PALETTE.green700),
+    secondaryColor: text("secondary_color").notNull().default(PALETTE.green800),
+    accentColor: text("accent_color").notNull().default(PALETTE.green500),
     motto: text("motto").notNull().default(""),
     address: text("address").notNull().default(""),
     city: text("city").notNull().default(""),
@@ -1070,6 +1071,48 @@ export const libraryLoans = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("library_loans_school_book_idx").on(t.schoolId, t.bookId, t.status)],
+);
+
+/* -------------------------------------------------------------------------- */
+/*  Library requests & fines                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const libraryRequests = sqliteTable(
+  "library_requests",
+  {
+    id: id(),
+    schoolId: schoolId(),
+    studentId: text("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    bookId: text("book_id").notNull().references(() => libraryBooks.id, { onDelete: "cascade" }),
+    classId: text("class_id").references(() => classes.id, { onDelete: "set null" }),
+    requestedAt: integer("requested_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+    status: text("status", { enum: ["Pending", "Approved", "Ready for pickup", "Rejected"] }).notNull().default("Pending"),
+    notes: text("notes").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("library_requests_school_student_book_uq").on(t.schoolId, t.studentId, t.bookId),
+    index("library_requests_school_status_idx").on(t.schoolId, t.status),
+  ],
+);
+
+export const libraryFines = sqliteTable(
+  "library_fines",
+  {
+    id: id(),
+    schoolId: schoolId(),
+    loanId: text("loan_id").notNull().references(() => libraryLoans.id, { onDelete: "cascade" }),
+    studentId: text("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull().default(0),
+    reason: text("reason").notNull().default(""),
+    status: text("status", { enum: ["unpaid", "partial", "paid"] }).notNull().default("unpaid"),
+    createdAt: createdAt(),
+    paidAt: integer("paid_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    index("library_fines_school_loan_idx").on(t.schoolId, t.loanId),
+    index("library_fines_school_status_idx").on(t.schoolId, t.status),
+  ],
 );
 
 export const inventoryItems = sqliteTable(

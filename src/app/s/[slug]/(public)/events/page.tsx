@@ -37,7 +37,7 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
                   <article key={ev.id} className="grid overflow-hidden rounded-3xl border bg-card shadow-soft sm:grid-cols-[220px_1fr]">
                     <Img src={cover} smSrc={cover.replace(".jpg", "-sm.jpg")} alt={ev.title} width={800} height={600} sizes="(max-width: 640px) 100vw, 220px" wrapperClassName="min-h-44" />
                     <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start">
-                      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]">
+                      <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]">
                         <span className="text-[10px] font-bold uppercase tracking-wider opacity-85">{d.toLocaleString("en-NG", { month: "short", timeZone: "UTC" })}</span>
                         <span className="text-2xl font-extrabold leading-none">{d.toLocaleString("en-NG", { day: "numeric", timeZone: "UTC" })}</span>
                       </div>

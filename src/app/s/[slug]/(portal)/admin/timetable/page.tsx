@@ -70,7 +70,7 @@ export default async function AdminTimetablePage({
                 href={`/s/${slug}/admin/timetable?arm=${a.id}`}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                  selected?.id === a.id ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted",
+                  selected?.id === a.id ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50",
                 )}
               >
                 {a.label}

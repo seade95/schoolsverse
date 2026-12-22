@@ -4,9 +4,9 @@ import type { SystemAnnouncement } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
 const TONES = {
-  info: "border-sky-500/30 bg-sky-500/10 text-sky-900 dark:text-sky-100",
-  warning: "border-amber-500/40 bg-amber-500/15 text-amber-950 dark:text-amber-100",
-  success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100",
+  info: "border-info/30 bg-info-soft text-info",
+  warning: "border-warning/40 bg-warning-soft text-warning-ink",
+  success: "border-lightgreen-300 bg-lightgreen-100 text-green-900",
 } as const;
 
 /** Platform-wide announcement banner rendered at the top of public and portal pages. */
@@ -28,7 +28,7 @@ export function AnnouncementBanner({ announcement, className }: { announcement: 
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss announcement"
-          className="shrink-0 rounded-lg p-1 hover:bg-black/5 dark:hover:bg-white/10"
+          className="shrink-0 rounded-lg p-1 hover:bg-black/5"
         >
           <X className="h-4 w-4" />
         </button>

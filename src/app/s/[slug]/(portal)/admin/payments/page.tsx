@@ -55,11 +55,11 @@ export default async function AdminPaymentsPage({
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/s/${slug}/admin/payments`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!status ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted"}`}>
+        <Link href={`/s/${slug}/admin/payments`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${!status ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50"}`}>
           All
         </Link>
         {statuses.map((st) => (
-          <Link key={st} href={`/s/${slug}/admin/payments?status=${st}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${status === st ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted"}`}>
+          <Link key={st} href={`/s/${slug}/admin/payments?status=${st}`} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${status === st ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50"}`}>
             {pretty(st)}
           </Link>
         ))}

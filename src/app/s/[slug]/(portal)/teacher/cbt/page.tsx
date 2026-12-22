@@ -126,7 +126,7 @@ export default async function TeacherCbtPage({
             return (
               <Panel
                 key={e.id}
-                title={<span className="inline-flex flex-wrap items-center gap-2"><MonitorCheck className="h-4 w-4 text-[hsl(var(--brand))]" /> {e.title}</span>}
+                title={<span className="inline-flex flex-wrap items-center gap-2"><MonitorCheck className="h-4 w-4 text-[rgb(var(--brand))]" /> {e.title}</span>}
                 description={`${subjectName} · ${className} ${armName} · ${e.durationMinutes} min · created ${formatDateTime(e.createdAt)}`}
                 actions={
                   <>
@@ -167,8 +167,8 @@ export default async function TeacherCbtPage({
                         {q.optionsJson.length ? (
                           <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                             {q.optionsJson.map((o, i) => (
-                              <li key={i} className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${o === q.answer ? "border-emerald-400 bg-emerald-500/10 font-semibold" : ""}`}>
-                                {o === q.answer ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <span className="inline-block h-3.5 w-3.5 rounded-full border" />}
+                              <li key={i} className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${o === q.answer ? "border-primary bg-lightgreen-100 font-semibold" : ""}`}>
+                                {o === q.answer ? <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> : <span className="inline-block h-3.5 w-3.5 rounded-full border" />}
                                 {o}
                               </li>
                             ))}

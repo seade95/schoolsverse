@@ -22,7 +22,8 @@
     "images:fetch": "tsx scripts/fetch-images.ts",
     "deploy": "opennextjs-cloudflare build && node scripts/patch-open-next.mjs && opennextjs-cloudflare deploy",
     "deploy:staging": "opennextjs-cloudflare build && node scripts/patch-open-next.mjs && wrangler deploy --env staging",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "check:images": "node scripts/check-images.cjs"
   },
   "dependencies": {
     "@playwright/test": "^1.66.1",

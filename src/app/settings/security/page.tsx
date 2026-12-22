@@ -40,11 +40,11 @@ export default async function SecuritySettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background">
+    <div className="min-h-screen bg-milk">
+      <header className="border-b bg-milk">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div className="min-w-0">
@@ -55,7 +55,7 @@ export default async function SecuritySettingsPage() {
           <div className="flex items-center gap-2">
             <Link
               href={backHref}
-              className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-muted")}
+              className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-lightgreen-50")}
             >
               <ArrowLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{backLabel}</span><span className="sm:hidden">Back</span>
             </Link>

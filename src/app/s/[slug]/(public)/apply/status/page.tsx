@@ -12,13 +12,13 @@ export const metadata: Metadata = { title: "Application status" };
 export const dynamic = "force-dynamic";
 
 const STATUS_META: Record<string, { label: string; tone: string; blurb: string }> = {
-  submitted: { label: "Application received", tone: "bg-sky-500/10 text-sky-700 dark:text-sky-300", blurb: "We have received your application. Our admissions team will review it shortly." },
-  screening: { label: "Under review", tone: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300", blurb: "The admissions team is reviewing your child's application and documents." },
-  interview_scheduled: { label: "Assessment / interview scheduled", tone: "bg-amber-500/20 text-amber-700 dark:text-amber-300", blurb: "Your child has been invited for an entrance assessment or interview. See details below." },
-  accepted: { label: "Accepted — offer of admission", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", blurb: "Congratulations! Your child has been offered provisional admission. Please contact the school office to complete registration." },
-  rejected: { label: "Not successful this time", tone: "bg-rose-500/10 text-rose-700 dark:text-rose-300", blurb: "We are unable to offer a place for this session. You are welcome to contact the admissions office for guidance." },
-  waitlisted: { label: "Waitlisted", tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300", blurb: "Your child is on our waiting list. We will contact you as soon as a place becomes available." },
-  enrolled: { label: "Enrolled", tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", blurb: "Your child is now a pupil of our school. Welcome to the family!" },
+  submitted: { label: "Application received", tone: "bg-info-soft text-info", blurb: "We have received your application. Our admissions team will review it shortly." },
+  screening: { label: "Under review", tone: "bg-lightgreen-100 text-green-900", blurb: "The admissions team is reviewing your child's application and documents." },
+  interview_scheduled: { label: "Assessment / interview scheduled", tone: "bg-warning-soft text-warning-ink", blurb: "Your child has been invited for an entrance assessment or interview. See details below." },
+  accepted: { label: "Accepted — offer of admission", tone: "bg-lightgreen-100 text-green-900", blurb: "Congratulations! Your child has been offered provisional admission. Please contact the school office to complete registration." },
+  rejected: { label: "Not successful this time", tone: "bg-danger/10 text-danger", blurb: "We are unable to offer a place for this session. You are welcome to contact the admissions office for guidance." },
+  waitlisted: { label: "Waitlisted", tone: "bg-milk-deep text-ink-muted", blurb: "Your child is on our waiting list. We will contact you as soon as a place becomes available." },
+  enrolled: { label: "Enrolled", tone: "bg-lightgreen-100 text-green-900", blurb: "Your child is now a pupil of our school. Welcome to the family!" },
 };
 
 const PROGRESS = ["submitted", "screening", "interview_scheduled", "accepted", "enrolled"];
@@ -56,7 +56,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                   <PartyPopper className="h-4 w-4" /> Application submitted successfully. Save your reference number — we also emailed it to {record.app.parentEmail}.
                 </div>
               ) : null}
-              <div className="border-b bg-muted/30 p-6 sm:p-8">
+              <div className="border-b bg-milk p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Application reference</p>
@@ -81,10 +81,10 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                       const isCurrent = i === progressIndex;
                       return (
                         <li key={s} className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "bg-muted text-muted-foreground"}`}>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "bg-muted text-muted-foreground"}`}>
                             {done ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
                           </span>
-                          <span className={`text-xs font-bold ${isCurrent ? "text-[hsl(var(--brand))]" : done ? "text-foreground" : "text-muted-foreground"}`}>{STATUS_META[s].label.split(" — ")[0]}</span>
+                          <span className={`text-xs font-bold ${isCurrent ? "text-[rgb(var(--brand))]" : done ? "text-foreground" : "text-muted-foreground"}`}>{STATUS_META[s].label.split(" — ")[0]}</span>
                         </li>
                       );
                     })}
@@ -95,7 +95,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
               {record.app.status === "interview_scheduled" || record.app.examDate || record.app.interviewDate ? (
                 <div className="grid gap-4 border-b p-6 sm:grid-cols-2 sm:p-8">
                   {record.app.examDate ? (
-                    <div className="rounded-2xl border bg-muted/30 p-4">
+                    <div className="rounded-2xl border bg-milk p-4">
                       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         <CalendarCheck className="h-4 w-4" /> Entrance assessment
                       </p>
@@ -103,7 +103,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                     </div>
                   ) : null}
                   {record.app.interviewDate ? (
-                    <div className="rounded-2xl border bg-muted/30 p-4">
+                    <div className="rounded-2xl border bg-milk p-4">
                       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         <CalendarCheck className="h-4 w-4" /> Interview date
                       </p>
@@ -111,7 +111,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                     </div>
                   ) : null}
                   {record.app.entranceScore !== null && record.app.entranceScore !== undefined ? (
-                    <div className="rounded-2xl border bg-muted/30 p-4">
+                    <div className="rounded-2xl border bg-milk p-4">
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Entrance score</p>
                       <p className="mt-1.5 text-lg font-extrabold">{record.app.entranceScore}%</p>
                     </div>
@@ -129,7 +129,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
               {record.app.status === "accepted" || record.app.status === "enrolled" ? (
                 <div className="flex flex-wrap items-center gap-3 border-b bg-success/10 p-6 sm:p-8">
                   <p className="flex-1 text-sm font-semibold">Next step: contact the school office to accept the place and complete registration.</p>
-                  <Link href={`${base}/contact`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[hsl(var(--brand))] px-4 text-sm font-bold text-[hsl(var(--brand-foreground))]">
+                  <Link href={`${base}/contact`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[rgb(var(--brand))] px-4 text-sm font-bold text-[rgb(var(--brand-foreground))]">
                     Contact school <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -140,7 +140,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                 <ol className="mt-4 space-y-4">
                   {record.timeline.map((ev) => (
                     <li key={ev.id} className="flex gap-3.5">
-                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--brand)/0.12)] text-[hsl(var(--brand))]">
+                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--brand) / 0.12)] text-[rgb(var(--brand))]">
                         {ev.status === "rejected" ? <XCircle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
                       </span>
                       <div>
@@ -153,7 +153,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
                 </ol>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t bg-muted/30 px-6 py-4 text-xs text-muted-foreground sm:px-8">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t bg-milk px-6 py-4 text-xs text-muted-foreground sm:px-8">
                 <span className="inline-flex items-center gap-1.5">
                   <Phone className="h-3.5 w-3.5" /> {record.school.phone || "Contact the school office"}
                 </span>
@@ -167,7 +167,7 @@ export default async function ApplicationStatusPage({ params, searchParams }: { 
           {!ref ? (
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Haven&rsquo;t applied yet?{" "}
-              <Link href={`${base}/apply`} className="font-bold text-[hsl(var(--brand))] hover:underline">
+              <Link href={`${base}/apply`} className="font-bold text-[rgb(var(--brand))] hover:underline">
                 Start your application
               </Link>
             </p>

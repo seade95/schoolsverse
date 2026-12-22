@@ -87,6 +87,26 @@ export function navForPortal(portal: Portal, slug: string): PortalNavGroup[] {
       },
     ];
   }
+  if (portal === "librarian") {
+    return [
+      {
+        label: "Library",
+        items: [
+          { href: `${b}/librarian`, label: "Dashboard", icon: "LayoutDashboard", exact: true },
+          { href: `${b}/librarian/catalogue`, label: "Catalogue", icon: "BookOpen" },
+          { href: `${b}/librarian/issue-return`, label: "Issue & Return", icon: "FileText" },
+          { href: `${b}/librarian/requests`, label: "Book requests", icon: "MessageSquare" },
+          { href: `${b}/librarian/borrowers`, label: "Borrowers / Members", icon: "Users" },
+          { href: `${b}/librarian/overdue`, label: "Overdue & fines", icon: "Clock" },
+          { href: `${b}/librarian/reservations`, label: "Reservations", icon: "Link" },
+          { href: `${b}/librarian/categories`, label: "Categories & shelves", icon: "Folder" },
+          { href: `${b}/librarian/stock-take`, label: "Stock take", icon: "Package" },
+          { href: `${b}/librarian/reports`, label: "Reports", icon: "BarChart3" },
+          { href: `${b}/librarian/settings`, label: "Library settings", icon: "Settings" },
+        ],
+      },
+    ];
+  }
   if (portal === "student") {
     return [
       {

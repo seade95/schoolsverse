@@ -59,7 +59,7 @@ export default async function ParentChildrenPage({ params }: { params: Promise<{
             return (
               <Panel
                 key={student.id}
-                title={<span className="inline-flex items-center gap-2"><UserRound className="h-4 w-4 text-[hsl(var(--brand))]" /> {student.firstName} {student.middleName ? `${student.middleName} ` : ""}{student.lastName}</span>}
+                title={<span className="inline-flex items-center gap-2"><UserRound className="h-4 w-4 text-[rgb(var(--brand))]" /> {student.firstName} {student.middleName ? `${student.middleName} ` : ""}{student.lastName}</span>}
                 description={`${student.admissionNumber} · ${student.level.toUpperCase()}`}
                 actions={
                   <>

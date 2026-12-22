@@ -1,5 +1,5 @@
 /* Schoolsverse service worker — offline fallback + static asset caching (no portal data is cached). */
-const VERSION = "sv-v1";
+const VERSION = "sv-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
 

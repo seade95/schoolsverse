@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/misc";
 import { Field, Input, Select } from "@/components/ui/fields";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Collapsible, EmptyRow, Panel, Pill, Table, TableWrap, Td, Th, Tr, pretty } from "@/components/portal/ui";
+import { BrandPicker } from "@/components/settings/brand-picker";
 import { InlineAction } from "@/components/portal/form-bits";
 import { formatDate } from "@/lib/utils";
 
@@ -63,29 +64,17 @@ export default async function AdminSettingsPage({ params }: { params: Promise<{ 
         ) : null}
 
         {canUpdate ? (
-          <Collapsible summary={<span className="inline-flex items-center gap-2"><Palette className="h-4 w-4" /> Branding & colours</span>}>
+          <Collapsible summary={<span className="inline-flex items-center gap-2"><Palette className="h-4 w-4" /> Branding & colours</span>} open>
             <ActionForm action={updateBrandingAction}>
               <input type="hidden" name="slug" value={slug} />
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Primary colour" required>
-                  <div className="flex items-center gap-2">
-                    <input type="color" name="primaryColor" defaultValue={school.primaryColor} className="h-10 w-12 cursor-pointer rounded-lg border bg-background p-1" />
-                    <Input defaultValue={school.primaryColor} readOnly className="font-mono text-xs" aria-label="Primary colour hex" />
-                  </div>
-                </Field>
-                <Field label="Secondary colour" required>
-                  <div className="flex items-center gap-2">
-                    <input type="color" name="secondaryColor" defaultValue={school.secondaryColor} className="h-10 w-12 cursor-pointer rounded-lg border bg-background p-1" />
-                    <Input defaultValue={school.secondaryColor} readOnly className="font-mono text-xs" aria-label="Secondary colour hex" />
-                  </div>
-                </Field>
-                <Field label="Accent colour" required>
-                  <div className="flex items-center gap-2">
-                    <input type="color" name="accentColor" defaultValue={school.accentColor} className="h-10 w-12 cursor-pointer rounded-lg border bg-background p-1" />
-                    <Input defaultValue={school.accentColor} readOnly className="font-mono text-xs" aria-label="Accent colour hex" />
-                  </div>
-                </Field>
-              </div>
+              <BrandPicker
+                initialPrimary={school.primaryColor}
+                initialSecondary={school.secondaryColor}
+                initialAccent={school.accentColor}
+                schoolName={school.name}
+                motto={school.motto || "Knowledge, Character, Service"}
+                idPrefix="settings-brand"
+              />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Tagline / motto"><Input name="tagline" defaultValue={school.motto} /></Field>
                 <Field label="Logo URL" hint="Use a path like /images/logo.png or an https URL."><Input name="logoUrl" defaultValue={school.logoUrl ?? ""} /></Field>
@@ -105,7 +94,7 @@ export default async function AdminSettingsPage({ params }: { params: Promise<{ 
               <div className="grid gap-2 sm:grid-cols-2">
                 {MODULES.map((m) => (
                   <label key={m.key} className="flex items-start gap-3 rounded-xl border p-3">
-                    <input type="checkbox" name={`module_${m.key}`} defaultChecked={modules[m.key] ?? m.defaultEnabled} className="mt-0.5 h-4 w-4 accent-[hsl(var(--brand))]" />
+                    <input type="checkbox" name={`module_${m.key}`} defaultChecked={modules[m.key] ?? m.defaultEnabled} className="mt-0.5 h-4 w-4 accent-[rgb(var(--brand))]" />
                     <span>
                       <span className="block text-sm font-semibold">{m.label}</span>
                       <span className="block text-xs text-muted-foreground">{m.description}</span>
@@ -169,7 +158,7 @@ export default async function AdminSettingsPage({ params }: { params: Promise<{ 
                   <Field label="End date" required><Input type="date" name="endDate" required /></Field>
                 </div>
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="isCurrent" className="h-4 w-4 accent-[hsl(var(--brand))]" /> Make this the current session (terms auto-split)
+                  <input type="checkbox" name="isCurrent" className="h-4 w-4 accent-[rgb(var(--brand))]" /> Make this the current session (terms auto-split)
                 </label>
                 <SubmitButton variant="brand">Create session & 3 terms</SubmitButton>
               </ActionForm>
@@ -207,7 +196,7 @@ export default async function AdminSettingsPage({ params }: { params: Promise<{ 
         </TableWrap>
       </Panel>
 
-      <div className="flex items-start gap-2 rounded-2xl border bg-muted/30 p-4 text-xs text-muted-foreground">
+      <div className="flex items-start gap-2 rounded-2xl border bg-milk p-4 text-xs text-muted-foreground">
         <Settings2 className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           Need help with your account, billing or data? Visit the <a className="font-semibold text-foreground underline" href={`/s/${slug}/admin/billing`}>Subscription & billing</a> page to contact support.

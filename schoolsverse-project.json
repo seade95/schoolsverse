@@ -1,0 +1,13 @@
+{
+  "name": "schoolsverse",
+  "type": "github",
+  "sourceConfig": {
+    "type": "github",
+    "repoName": "seade95/schoolsverse",
+    "productionBranch": "main"
+  },
+  "buildConfig": {
+    "buildCommand": "pnpm run build",
+    "destinationDir": ".next/standalone"
+  }
+}

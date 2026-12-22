@@ -64,7 +64,7 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
               <div className="mt-10 grid gap-3.5 sm:grid-cols-2">
                 {why.map((w) => (
                   <div key={w} className="flex items-start gap-2.5 rounded-2xl border bg-card p-4 shadow-soft">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--brand))]" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[rgb(var(--brand))]" />
                     <span className="text-sm font-semibold leading-snug">{w}</span>
                   </div>
                 ))}
@@ -75,7 +75,7 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
           <aside className="space-y-6">
             <Img src="/images/gallery-arts.jpg" smSrc="/images/gallery-arts-sm.jpg" alt={`Creative arts at ${school.name}`} width={1200} height={800} sizes="(max-width: 1024px) 100vw, 40vw" wrapperClassName="rounded-3xl shadow-lift" />
             <div className="rounded-3xl border bg-card p-6 shadow-soft">
-              <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Our promise</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Our promise</p>
               <div className="mt-4 space-y-4">
                 {[
                   { icon: Target, t: "Mission", d: "To nurture confident, creative and principled learners through excellent teaching and strong character formation." },
@@ -83,7 +83,7 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
                   { icon: GraduationCap, t: "Excellence", d: "High academic standards, rich co-curricular activities and preparation for national and international examinations." },
                 ].map((x) => (
                   <div key={x.t} className="flex gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
                       <x.icon className="h-5 w-5" />
                     </span>
                     <div>
@@ -99,9 +99,9 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
       </section>
 
       {facilities.length ? (
-        <section className="bg-muted/40 py-16">
+        <section className="bg-milk-deep/50 py-16">
           <div className="sv-container">
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Our campus</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Our campus</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Facilities that bring learning to life</h2>
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {facilities.map((f) => (
@@ -116,7 +116,7 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
 
       <section className="py-16">
         <div className="sv-container">
-          <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Our academic structure</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Our academic structure</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Levels we run</h2>
           <div className="mt-8 space-y-4">
             {ctx.levels.map((key) => {
@@ -142,21 +142,21 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
       </section>
 
       {featured.length ? (
-        <section className="bg-muted/40 py-16">
+        <section className="bg-milk-deep/50 py-16">
           <div className="sv-container">
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Our people</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Our people</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Leadership &amp; faculty</h2>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featured.map((s) => (
                 <div key={s.id} className="rounded-3xl border bg-card p-6 text-center shadow-soft">
-                  <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,hsl(var(--brand)),hsl(var(--brand-2)))] text-xl font-extrabold text-[hsl(var(--brand-foreground))]">
+                  <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgb(var(--brand)),rgb(var(--brand-500)))] text-xl font-extrabold text-[rgb(var(--brand-foreground))]">
                     {s.firstName[0]}
                     {s.lastName[0]}
                   </span>
                   <p className="mt-4 text-sm font-extrabold">
                     {s.firstName} {s.lastName}
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[hsl(var(--brand))]">{s.jobTitle}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-[rgb(var(--brand))]">{s.jobTitle}</p>
                   {s.qualification ? <p className="mt-2 text-xs text-muted-foreground">{s.qualification}</p> : null}
                 </div>
               ))}
@@ -168,12 +168,12 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
       {quotes.length ? (
         <section className="py-16">
           <div className="sv-container">
-            <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">In their own words</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">In their own words</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight">What our community says</h2>
             <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {quotes.slice(0, 6).map((t) => (
                 <figure key={t.id} className="rounded-3xl border bg-card p-6 shadow-soft">
-                  <Quote className="h-6 w-6 text-[hsl(var(--brand)/0.3)]" />
+                  <Quote className="h-6 w-6 text-[rgb(var(--brand) / 0.3)]" />
                   <blockquote className="mt-3 text-sm leading-relaxed text-muted-foreground">&ldquo;{t.quote}&rdquo;</blockquote>
                   <figcaption className="mt-4 text-sm">
                     <span className="font-extrabold">{t.author}</span>
@@ -194,10 +194,10 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
               <p className="mt-1 text-sm text-muted-foreground">Applications for the {year}/{year + 1} session are open. We&rsquo;d love to meet your family.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href={`${base}/apply`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[hsl(var(--brand))] px-5 text-sm font-bold text-[hsl(var(--brand-foreground))] shadow-glow">
+              <Link href={`${base}/apply`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-[rgb(var(--brand))] px-5 text-sm font-bold text-[rgb(var(--brand-foreground))] shadow-glow">
                 Apply now <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href={`${base}/contact`} className="inline-flex h-11 items-center rounded-xl border px-5 text-sm font-bold hover:bg-muted">
+              <Link href={`${base}/contact`} className="inline-flex h-11 items-center rounded-xl border px-5 text-sm font-bold hover:bg-lightgreen-50">
                 Contact us
               </Link>
             </div>

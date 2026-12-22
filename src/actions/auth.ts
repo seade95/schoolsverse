@@ -82,7 +82,7 @@ export async function signupAction(_prev: ActionState, fd: FormData): Promise<Ac
   const verifyUrl = absoluteUrl(`/verify-email?token=${token}`);
   await sendEmail({
     to: email,
-    subject: `Verify your email â€” ${BRAND.name}`,
+    subject: `Verify your email — ${BRAND.name}`,
     html: emailLayout("Welcome to Schoolsverse!", `<p>Hi ${name},</p><p>Your school <strong>${schoolName}</strong> is ready for setup. Please confirm your email address to secure your account.</p>`, { label: "Verify email", url: verifyUrl }),
   });
 
@@ -173,7 +173,7 @@ export async function loginAction(_prev: ActionState, fd: FormData): Promise<Act
     return succeed("Welcome back!", next ?? dest);
   }
 
-  // Super admin without a school membership â†’ platform console
+  // Super admin without a school membership → platform console
   await createSession(user.id, { schoolId: null, activeRole: "super_admin" });
   await audit({ schoolId: null, actorUserId: user.id, actorRole: "super_admin", action: "auth.login", resourceType: "platform" });
   return succeed("Welcome back!", next ?? "/platform");
@@ -207,7 +207,7 @@ export async function forgotPasswordAction(_prev: ActionState, fd: FormData): Pr
     devLink = url;
     await sendEmail({
       to: email,
-      subject: `Reset your password â€” ${BRAND.name}`,
+      subject: `Reset your password — ${BRAND.name}`,
       html: emailLayout("Reset your password", `<p>Hi ${user.name},</p><p>We received a request to reset your password. This link expires in 1 hour. If you did not request it, you can safely ignore this email.</p>`, { label: "Choose a new password", url }),
     });
   }
@@ -258,7 +258,7 @@ export async function resendVerificationAction(): Promise<void> {
   const url = absoluteUrl(`/verify-email?token=${token}`);
   await sendEmail({
     to: session.user.email,
-    subject: `Verify your email â€” ${BRAND.name}`,
+    subject: `Verify your email — ${BRAND.name}`,
     html: emailLayout("Verify your email", `<p>Hi ${session.user.name},</p><p>Please confirm your email address to secure your account.</p>`, { label: "Verify email", url }),
   });
   console.info(`[verify-email] link for ${session.user.email}: ${url}`);

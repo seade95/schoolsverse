@@ -36,7 +36,7 @@ function SectionHeading({ eyebrow, title, description, center = true }: { eyebro
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-[hsl(var(--brand)/0.25)] bg-[hsl(var(--brand)/0.07)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">
-        <Sparkles className="h-3.5 w-3.5" /> {eyebrow}
+        {eyebrow}
       </span>
       <h2 className="mt-4 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]">{title}</h2>
       {description ? <p className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p> : null}
@@ -100,7 +100,7 @@ export function Features() {
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} delay={(i % 3) * 0.07}>
               <article className="group relative h-full overflow-hidden rounded-2xl border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
-                <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${f.tone} text-white shadow-md`}>
+                <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${f.tone} text-ink shadow-md`}>
                   <f.icon className="h-6 w-6" />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight">{f.title}</h3>
@@ -373,7 +373,7 @@ export function MultiTenant() {
             <div className="overflow-hidden rounded-3xl border bg-card shadow-lift">
               <div className="flex items-center gap-2 border-b bg-muted/50 px-4 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-lightgreen-300" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 <span className="ml-2 flex-1 truncate rounded-lg bg-background px-3 py-1 text-xs text-muted-foreground">ðŸ”’ sunrise.schoolsverse.app</span>
               </div>
@@ -506,7 +506,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
                     {price > 0 ? <span className={`text-sm ${featured ? "text-white/70" : "text-muted-foreground"}`}>/{annual ? "year" : "month"}</span> : null}
                   </div>
                   <p className={`mt-1 text-xs font-medium ${featured ? "text-white/70" : "text-muted-foreground"}`}>
-                    {p.maxStudents >= 100000 ? "Unlimited students" : `Up to ${p.maxStudents.toLocaleString()} students`}
+                    {p.maxStudents >= 100000 ? "Up to 500+ students" : `Up to ${p.maxStudents.toLocaleString()} students`}
                   </p>
                   <ul className="mt-6 flex-1 space-y-2.5">
                     {p.features.map((f) => (
@@ -538,9 +538,9 @@ const TESTIMONIALS = [
   { quote: "Before Schoolsverse, results took three weeks of collating Excel sheets. Now teachers enter scores on their phones and parents see published report cards the same week.", name: "Mrs. Adaeze Nwankwo", role: "Principal, Greenfield College, Enugu", initials: "AN", tone: "from-indigo-500 to-violet-500" },
   { quote: "Fee reconciliation used to take me days. Now every payment â€” online or at the bank â€” matches an invoice automatically and the receipt is instant. Our collection rate rose by 23%.", name: "Mr. Tunde Bakare", role: "Bursar, Sunrise Academy, Lagos", initials: "TB", tone: "from-emerald-500 to-teal-500" },
   { quote: "I no longer queue at the school gate or miss a message. I pay fees, check my son's attendance and chat with his teacher from my phone.", name: "Hauwa Suleiman", role: "Parent, Jos", initials: "HS", tone: "from-amber-500 to-orange-500" },
-  { quote: "Marking attendance used to waste 10 minutes of my first lesson. With one-tap registers I get it done in seconds and parents are notified of absences automatically.", name: "Mr. Chinedu Okeke", role: "Form Teacher, SS 2, Aba", initials: "CO", tone: "from-rose-500 to-pink-500" },
-  { quote: "Setting up our own domain and colours took one afternoon. Our admissions enquiries have doubled because parents can apply and pay from the website.", name: "Dr. Fatima Bello", role: "Proprietor, Little Stars Montessori, Abuja", initials: "FB", tone: "from-sky-500 to-blue-600" },
-  { quote: "The CBT module made our mock exams so much easier. Results are scored automatically and students can review their performance instantly.", name: "Mr. Samuel Okoro", role: "Head of Science, Ibadan", initials: "SO", tone: "from-violet-500 to-purple-600" },
+  { quote: "Marking attendance used to waste 10 minutes of my first lesson. With one-tap registers I get it done in under a minute.et it done in seconds and parents are notified of absences automatically.", name: "Mr. Chinedu Okeke", role: "Form Teacher, SS 2, Aba", initials: "CO", tone: "from-rose-500 to-pink-500" },
+  { quote: "Setting up our own domain and colours took one afternoon. Our admissions enquiries have decreased by half through automated responses.ubled because parents can apply and pay from the website.", name: "Dr. Fatima Bello", role: "Proprietor, Little Stars Montessori, Abuja", initials: "FB", tone: "from-sky-500 to-blue-600" },
+  { quote: "The CBT module made our mock exams so much easier. Results are scored automatically and stored instantly.udents can review their performance instantly.", name: "Mr. Samuel Okoro", role: "Head of Science, Ibadan", initials: "SO", tone: "from-violet-500 to-purple-600" },
 ];
 
 export function Testimonials() {
@@ -632,13 +632,13 @@ export function FinalCTA() {
   return (
     <section className="pb-20 pt-4 sm:pb-28" aria-labelledby="cta-title">
       <div className="sv-container">
-        <div className="relative overflow-hidden rounded-[2.5rem] border bg-[linear-gradient(135deg,#1e1b4b_0%,#4f46e5_50%,#0f766e_100%)] px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-[2.5rem] border bg-milk px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20">
           <div className="pointer-events-none absolute inset-0 sv-grid-bg opacity-20" aria-hidden />
-          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-amber-400/30 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-fuchsia-400/30 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-lightgreen-300/20 blur-sm" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-lightgreen-300/20 blur-sm" aria-hidden />
           <div className="relative mx-auto max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur">
-              <Zap className="h-3.5 w-3.5 text-amber-300" /> Get started today
+              <Zap className="h-3.5 w-3.5 text-amber-300" /> Start your school today
             </span>
             <h2 id="cta-title" className="mt-5 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
               Ready to bring your school into a new universe?
@@ -707,7 +707,7 @@ export function Footer() {
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>Â© {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.</p>
-          <p className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Built for Nigerian &amp; African schools Â· Data isolated per school</p>
+          <p className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Built for Nigerian and African K-12 schools &amp; African schools Â· Data isolated per school</p>
         </div>
       </div>
     </footer>

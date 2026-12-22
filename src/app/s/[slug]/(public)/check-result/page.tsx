@@ -24,11 +24,11 @@ export default async function CheckResultPage({ params }: { params: Promise<{ sl
       <section className="py-12">
         <div className="sv-container max-w-5xl">
           <ResultChecker slug={slug} />
-          <div className="no-print mt-8 flex items-start gap-2.5 rounded-2xl border bg-muted/40 p-4 text-sm text-muted-foreground">
+          <div className="no-print mt-8 flex items-start gap-2.5 rounded-2xl border bg-milk-deep/50 p-4 text-sm text-muted-foreground">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Result checker cards are sold at the school bursary at the end of each term. Parents can also view all published results free of charge in the{" "}
-              <a href={`${base}/login?portal=parent`} className="font-semibold text-[hsl(var(--brand))] hover:underline">
+              <a href={`${base}/login?portal=parent`} className="font-semibold text-[rgb(var(--brand))] hover:underline">
                 parent portal
               </a>
               .

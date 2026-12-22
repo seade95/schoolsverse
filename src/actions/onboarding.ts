@@ -174,7 +174,7 @@ export async function saveOnboardingStep(_prev: ActionState, fd: FormData): Prom
       const raw = String(fd.get("invites") ?? "").trim();
       if (!raw) {
         await db.update(schools).set({ onboardingStep: Math.max(school.onboardingStep, 7), updatedAt: now }).where(eq(schools.id, school.id));
-        return succeed("No staff invited yet â€” you can add staff any time from the admin portal.");
+        return succeed("No staff invited yet — you can add staff any time from the admin portal.");
       }
       const rl = await rateLimit(`invite:${school.id}`, 60, 3600);
       if (!rl.ok) return fail("Too many invitations sent in the last hour. Please try again later.");
@@ -188,11 +188,11 @@ export async function saveOnboardingStep(_prev: ActionState, fd: FormData): Prom
         const role = (roleRaw ?? "teacher").toLowerCase();
         const name = nameParts.join(" ").trim() || email.split("@")[0];
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          errors.push(`"${line}" â€” invalid email`);
+          errors.push(`"${line}" — invalid email`);
           continue;
         }
         if (!isRole(role) || !(INVITE_ROLES as readonly string[]).includes(role)) {
-          errors.push(`"${line}" â€” role must be one of ${INVITE_ROLES.join(", ")}`);
+          errors.push(`"${line}" — role must be one of ${INVITE_ROLES.join(", ")}`);
           continue;
         }
         let user = (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];

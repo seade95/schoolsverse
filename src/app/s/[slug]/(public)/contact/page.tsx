@@ -27,7 +27,7 @@ export default async function ContactPage({ params }: { params: Promise<{ slug: 
           <div className="space-y-4">
             {cards.map((c) => (
               <div key={c.title} className="flex gap-4 rounded-3xl border bg-card p-5 shadow-soft">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
                   <c.icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
@@ -38,14 +38,14 @@ export default async function ContactPage({ params }: { params: Promise<{ slug: 
                     </p>
                   ))}
                   {c.href ? (
-                    <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mt-1.5 inline-flex text-xs font-bold text-[hsl(var(--brand))] hover:underline">
+                    <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mt-1.5 inline-flex text-xs font-bold text-[rgb(var(--brand))] hover:underline">
                       {c.linkLabel} →
                     </a>
                   ) : null}
                 </div>
               </div>
             ))}
-            <div className="overflow-hidden rounded-3xl border bg-muted/40 shadow-soft">
+            <div className="overflow-hidden rounded-3xl border bg-milk-deep/50 shadow-soft">
               <iframe
                 title={`Map showing ${school.name}`}
                 src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}

@@ -116,9 +116,9 @@ export const RESULT_STATUS_FLOW = ["draft", "submitted", "approved", "published"
 export type ResultStatus = (typeof RESULT_STATUS_FLOW)[number] | "withheld";
 
 export const RESULT_STATUS_LABELS: Record<ResultStatus, string> = {
-  draft: "Draft â€” with subject teacher",
-  submitted: "Submitted â€” awaiting approval",
-  approved: "Approved â€” ready to publish",
+  draft: "Draft — with subject teacher",
+  submitted: "Submitted — awaiting approval",
+  approved: "Approved — ready to publish",
   published: "Published",
   withheld: "Withheld",
 };

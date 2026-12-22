@@ -93,7 +93,7 @@ export default async function AdminAuditPage({
                     <Td className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(log.createdAt)}</Td>
                     <Td>
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold">
-                        <ScrollText className="h-3.5 w-3.5 text-[hsl(var(--brand))]" /> {log.action}
+                        <ScrollText className="h-3.5 w-3.5 text-[rgb(var(--brand))]" /> {log.action}
                       </span>
                     </Td>
                     <Td className="text-xs">

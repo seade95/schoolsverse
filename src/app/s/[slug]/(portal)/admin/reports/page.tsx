@@ -147,16 +147,17 @@ export default async function AdminReportsPage({ params }: { params: Promise<{ s
             <p className="px-5 py-10 text-center text-sm text-muted-foreground">No active students yet.</p>
           ) : (
             <div className="space-y-3 p-5">
-              {LEVEL_LIST.filter((l) => ctx.levels.includes(l.key) || (levelCounts.get(l.key) ?? 0) > 0).map((l) => {
+              {LEVEL_LIST.filter((l) => ctx.levels.includes(l.key) || (levelCounts.get(l.key) ?? 0) > 0).map((l, i) => {
                 const n = levelCounts.get(l.key) ?? 0;
+                const ramp = ["bg-green-900", "bg-green-800", "bg-green-700", "bg-green-600", "bg-green-500", "bg-lightgreen-300"];
                 return (
                   <div key={l.key}>
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="font-semibold">{l.label}</span>
                       <span className="text-muted-foreground">{n} student{n === 1 ? "" : "s"} · {pct(n, Math.max(1, totalStudents))}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-[hsl(var(--brand))]" style={{ width: `${totalStudents ? (n / totalStudents) * 100 : 0}%` }} />
+                    <div className="h-2 overflow-hidden rounded-full bg-milk-deep">
+                      <div className={`h-full rounded-full ${ramp[i % ramp.length]}`} style={{ width: `${totalStudents ? (n / totalStudents) * 100 : 0}%` }} />
                     </div>
                   </div>
                 );
@@ -184,9 +185,9 @@ export default async function AdminReportsPage({ params }: { params: Promise<{ s
                         <Td>
                           <div className="flex items-center gap-2">
                             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
-                              <div className={`h-full rounded-full ${fill >= 100 ? "bg-rose-500" : "bg-[hsl(var(--brand))]"}`} style={{ width: `${Math.min(100, fill)}%` }} />
+                              <div className={`h-full rounded-full ${fill >= 100 ? "bg-danger" : "bg-[rgb(var(--brand))]"}`} style={{ width: `${Math.min(100, fill)}%` }} />
                             </div>
-                            <span className={`text-xs font-semibold ${fill >= 100 ? "text-rose-600" : ""}`}>{fill}%</span>
+                            <span className={`text-xs font-semibold ${fill >= 100 ? "text-danger" : ""}`}>{fill}%</span>
                           </div>
                         </Td>
                       </Tr>
@@ -208,7 +209,7 @@ export default async function AdminReportsPage({ params }: { params: Promise<{ s
               <div className="flex h-3 overflow-hidden rounded-full">
                 {["present", "late", "excused", "absent"].map((st, i) => {
                   const n = Number(attendance.find((r) => r.status === st)?.n ?? 0);
-                  const colors = ["bg-emerald-500", "bg-amber-500", "bg-sky-500", "bg-rose-500"];
+                  const colors = ["bg-green-900", "bg-green-600", "bg-lightgreen-300", "bg-danger"];
                   return n ? <div key={st} className={colors[i]} style={{ width: `${(n / attTotal) * 100}%` }} title={`${st}: ${n}`} /> : null;
                 })}
               </div>

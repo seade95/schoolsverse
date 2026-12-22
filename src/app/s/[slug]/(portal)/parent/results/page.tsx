@@ -71,7 +71,7 @@ export default async function ParentResultsPage({
                   href={`${base}?child=${ch.id}`}
                   className={cn(
                     "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                    student?.id === ch.id ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted",
+                    student?.id === ch.id ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50",
                   )}
                 >
                   {ch.firstName} {ch.lastName}
@@ -97,7 +97,7 @@ export default async function ParentResultsPage({
                     href={`${base}?child=${student.id}&term=${p.termId}`}
                     className={cn(
                       "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                      selected?.termId === p.termId ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted",
+                      selected?.termId === p.termId ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50",
                     )}
                   >
                     {p.sessionName} · {p.termName}

@@ -28,7 +28,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         {signupsOpen ? (
           <SignupForm plan={sp.plan} />
         ) : (
-          <div role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm">
+          <div role="status" className="rounded-2xl border border-warning/40 bg-warning-soft p-5 text-sm">
             <p className="font-bold">New school signups are temporarily paused.</p>
             <p className="mt-1 text-muted-foreground">We are onboarding schools in waves to keep the service fast. Please check back shortly, or sign in if you already have an account.</p>
           </div>
@@ -36,7 +36,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[hsl(var(--brand))] hover:underline">
+        <Link href="/login" className="font-semibold text-[rgb(var(--brand))] hover:underline">
           Sign in
         </Link>
       </p>

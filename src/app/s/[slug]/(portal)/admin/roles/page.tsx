@@ -50,7 +50,7 @@ export default async function AdminRolesPage({ params }: { params: Promise<{ slu
       </div>
 
       {!canManage ? (
-        <div className="flex items-center gap-2 rounded-2xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-2xl border bg-milk p-4 text-sm text-muted-foreground">
           <ShieldCheck className="h-4 w-4" /> You can view portal members but only a School Admin can change roles.
         </div>
       ) : null}
@@ -97,7 +97,7 @@ export default async function AdminRolesPage({ params }: { params: Promise<{ slu
                       {canManage ? (
                         <Td>
                           <details className="group">
-                            <summary className="cursor-pointer list-none text-xs font-bold text-[hsl(var(--brand))]">Edit roles</summary>
+                            <summary className="cursor-pointer list-none text-xs font-bold text-[rgb(var(--brand))]">Edit roles</summary>
                             <div className="pt-3">
                               <ActionForm action={updateMemberRolesAction} className="min-w-[220px]">
                                 <input type="hidden" name="slug" value={slug} />

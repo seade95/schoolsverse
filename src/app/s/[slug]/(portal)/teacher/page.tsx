@@ -80,7 +80,7 @@ export default async function TeacherHome({ params }: { params: Promise<{ slug: 
       />
 
       {!td.staff ? (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="rounded-2xl border border-warning/40 bg-warning-soft p-4 text-sm text-warning-ink">
           Your login is not linked to a staff record yet. Ask your school admin to add you under Staff so your classes, timetable and results appear here.
         </div>
       ) : null}
@@ -114,7 +114,7 @@ export default async function TeacherHome({ params }: { params: Promise<{ slug: 
             </TableWrap>
           )}
           <div className="border-t px-5 py-3">
-            <Link href={`${base}/timetable`} className="inline-flex items-center gap-1 text-xs font-bold text-[hsl(var(--brand))]">Full timetable <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href={`${base}/timetable`} className="inline-flex items-center gap-1 text-xs font-bold text-[rgb(var(--brand))]">Full timetable <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
         </Panel>
 
@@ -135,7 +135,7 @@ export default async function TeacherHome({ params }: { params: Promise<{ slug: 
             </ul>
           )}
           <div className="border-t px-5 py-3">
-            <Link href={`${base}/assignments`} className="inline-flex items-center gap-1 text-xs font-bold text-[hsl(var(--brand))]">Manage assignments <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href={`${base}/assignments`} className="inline-flex items-center gap-1 text-xs font-bold text-[rgb(var(--brand))]">Manage assignments <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
         </Panel>
       </div>
@@ -155,11 +155,11 @@ export default async function TeacherHome({ params }: { params: Promise<{ slug: 
                     <Td>{p.subjectName} <span className="font-mono text-xs text-muted-foreground">({p.subjectCode})</span></Td>
                     <Td>
                       <div className="flex flex-wrap gap-1.5">
-                        <Link href={`${base}/results?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Results</Link>
-                        <Link href={`${base}/attendance?arm=${p.armId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Attendance</Link>
-                        <Link href={`${base}/assignments?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Assignments</Link>
-                        <Link href={`${base}/lesson-notes?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">Lesson notes</Link>
-                        <Link href={`${base}/cbt?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-muted">CBT</Link>
+                        <Link href={`${base}/results?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Results</Link>
+                        <Link href={`${base}/attendance?arm=${p.armId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Attendance</Link>
+                        <Link href={`${base}/assignments?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Assignments</Link>
+                        <Link href={`${base}/lesson-notes?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">Lesson notes</Link>
+                        <Link href={`${base}/cbt?arm=${p.armId}&subject=${p.subjectId}`} className="rounded-full border px-2.5 py-1 text-[11px] font-semibold hover:bg-lightgreen-50">CBT</Link>
                       </div>
                     </Td>
                   </Tr>
@@ -178,7 +178,7 @@ export default async function TeacherHome({ params }: { params: Promise<{ slug: 
           { href: `${base}/messages`, label: "Messages", icon: <Users className="h-4 w-4" />, note: "Parents & colleagues" },
         ].map((x) => (
           <Link key={x.href} href={x.href} className="sv-card group p-4 transition-shadow hover:shadow-md">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.12)] text-[hsl(var(--brand))]">{x.icon}</span>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.12)] text-[rgb(var(--brand))]">{x.icon}</span>
             <p className="mt-3 flex items-center gap-1 text-sm font-bold">{x.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></p>
             <p className="text-xs text-muted-foreground">{x.note}</p>
           </Link>

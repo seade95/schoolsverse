@@ -54,14 +54,14 @@ export default async function TenantLayout({ children, params }: { children: Rea
 
   if (isSuspended) {
     return (
-      <div style={style} className="min-h-dvh bg-background text-foreground">
+      <div style={style} className="min-h-dvh bg-milk text-foreground">
         <SuspendedNotice school={{ name: school.name, motto: school.motto, reason: school.suspendedReason, email: school.email, phone: school.phone }} />
       </div>
     );
   }
 
   return (
-    <div style={style} data-tenant={school.slug} className="min-h-dvh bg-background text-foreground">
+    <div style={style} data-tenant={school.slug} className="min-h-dvh bg-milk text-foreground">
       {children}
     </div>
   );

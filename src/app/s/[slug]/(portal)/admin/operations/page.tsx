@@ -141,7 +141,7 @@ export default async function AdminOperationsPage({ params }: { params: Promise<
                     <Tr key={i.id}>
                       <Td className="font-semibold">{i.name}</Td>
                       <Td>{i.category}</Td>
-                      <Td className={i.quantity <= 2 ? "font-bold text-rose-600" : ""}>{i.quantity}</Td>
+                      <Td className={i.quantity <= 2 ? "font-bold text-danger" : ""}>{i.quantity}</Td>
                       <Td>{formatMoney(i.unitCost, currency)}</Td>
                       <Td>{i.location || "—"}</Td>
                       <Td className="capitalize">{i.condition.replace(/_/g, " ")}</Td>
@@ -190,7 +190,7 @@ export default async function AdminOperationsPage({ params }: { params: Promise<
                 <p className="text-xs capitalize text-muted-foreground">{h.gender} hostel</p>
                 <p className="mt-2 text-sm font-semibold">{used} / {h.capacity} beds</p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-[hsl(var(--brand))]" style={{ width: `${Math.min(100, h.capacity ? (used / h.capacity) * 100 : 0)}%` }} />
+                  <div className="h-full rounded-full bg-[rgb(var(--brand))]" style={{ width: `${Math.min(100, h.capacity ? (used / h.capacity) * 100 : 0)}%` }} />
                 </div>
               </div>
             );

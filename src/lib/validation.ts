@@ -8,7 +8,7 @@ const email = z.string().trim().toLowerCase().email("Enter a valid email address
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date (YYYY-MM-DD).");
 const money = z.coerce.number().int("Amount must be a whole number.").min(0, "Amount cannot be negative.").max(100_000_000);
 const bool = z.union([z.literal("on"), z.literal("true"), z.literal("1"), z.literal(""), z.boolean(), z.undefined()]).transform((v) => v === "on" || v === "true" || v === "1" || v === true);
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #4f46e5.");
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #15803D.");
 const phone = z.string().trim().max(30).regex(/^[+\d\s()-]*$/, "Enter a valid phone number.").optional().default("");
 
 export const loginSchema = z.object({
@@ -279,6 +279,10 @@ export const assignmentSchema = z.object({
   description: optStr(3000),
   dueAt: z.string().min(10),
   maxScore: z.coerce.number().int().min(1).max(100).optional().default(20),
+  assignmentType: z.enum(["written", "upload", "cbt"]).optional().default("written"),
+  allowResubmission: z.boolean().optional().default(false),
+  latePenaltyPercent: z.coerce.number().int().min(0).max(100).optional().default(0),
+  visibility: z.enum(["draft", "scheduled", "published"]).optional().default("draft"),
 });
 
 export const submissionSchema = z.object({ assignmentId: str(1, 64), content: optStr(4000) });
@@ -312,14 +316,19 @@ export const examSchema = z.object({
 
 export const examQuestionSchema = z.object({
   examId: str(1, 64),
-  type: z.enum(["mcq", "true_false", "short"]),
+  type: z.enum(["mcq", "true_false", "short", "fill_blank", "essay"]),
   prompt: str(2, 1000),
-  optionA: optStr(300),
-  optionB: optStr(300),
-  optionC: optStr(300),
-  optionD: optStr(300),
+  optionA: optStr(300).optional(),
+  optionB: optStr(300).optional(),
+  optionC: optStr(300).optional(),
+  optionD: optStr(300).optional(),
+  optionE: optStr(300).optional(),
   answer: str(1, 300),
   marks: z.coerce.number().int().min(1).max(100).optional().default(1),
+  difficulty: z.enum(["easy", "medium", "hard"]).optional().default("easy"),
+  topic: optStr(100).optional(),
+  explanation: optStr(500).optional(),
+  image_url: optStr(500).optional(),
 });
 
 export const bookSchema = z.object({ title: str(1, 160), author: optStr(120), isbn: optStr(30), category: optStr(60), copiesTotal: z.coerce.number().int().min(1).max(1000).optional().default(1) });

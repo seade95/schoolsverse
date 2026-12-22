@@ -94,11 +94,11 @@ export default async function TeacherAttendancePage({
                     <table className="w-full min-w-[640px] text-left text-sm">
                       <thead>
                         <tr>
-                          <th className="whitespace-nowrap border-b bg-muted/50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">#</th>
-                          <th className="whitespace-nowrap border-b bg-muted/50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Student</th>
-                          <th className="whitespace-nowrap border-b bg-muted/50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Admission no.</th>
+                          <th className="whitespace-nowrap border-b bg-milk-deep/60 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">#</th>
+                          <th className="whitespace-nowrap border-b bg-milk-deep/60 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Student</th>
+                          <th className="whitespace-nowrap border-b bg-milk-deep/60 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Admission no.</th>
                           {STATUS_OPTIONS.map((o) => (
-                            <th key={o.v} className="whitespace-nowrap border-b bg-muted/50 px-4 py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{o.label}</th>
+                            <th key={o.v} className="whitespace-nowrap border-b bg-milk-deep/60 px-4 py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{o.label}</th>
                           ))}
                         </tr>
                       </thead>
@@ -119,7 +119,7 @@ export default async function TeacherAttendancePage({
                                     defaultChecked={cur === o.v}
                                     disabled={!canMark}
                                     aria-label={`${o.label} for ${st.firstName} ${st.lastName}`}
-                                    className="h-4 w-4 accent-[hsl(var(--brand))]"
+                                    className="h-4 w-4 accent-[rgb(var(--brand))]"
                                   />
                                 </td>
                               ))}

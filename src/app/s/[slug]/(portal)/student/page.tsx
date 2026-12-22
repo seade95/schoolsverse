@@ -215,7 +215,7 @@ export default async function StudentHome({ params }: { params: Promise<{ slug: 
             </ul>
           )}
           <div className="border-t px-5 py-3">
-            <Link href={`${base}/assignments`} className="inline-flex items-center gap-1 text-xs font-bold text-[hsl(var(--brand))]">Open assignments <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href={`${base}/assignments`} className="inline-flex items-center gap-1 text-xs font-bold text-[rgb(var(--brand))]">Open assignments <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
         </Panel>
 
@@ -249,7 +249,7 @@ export default async function StudentHome({ params }: { params: Promise<{ slug: 
               <li key={a.id} className="px-5 py-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   {a.pinned ? <Pill tone="amber">Pinned</Pill> : null}
-                  <p className="text-sm font-bold"><Megaphone className="mr-1 inline h-3.5 w-3.5 text-[hsl(var(--brand))]" />{a.title}</p>
+                  <p className="text-sm font-bold"><Megaphone className="mr-1 inline h-3.5 w-3.5 text-[rgb(var(--brand))]" />{a.title}</p>
                   <span className="text-[11px] text-muted-foreground">{formatTimeAgo(a.publishedAt)}</span>
                 </div>
                 <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{a.body}</p>

@@ -152,7 +152,7 @@ export default async function AdminDashboard({ params }: { params: Promise<{ slu
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Present</span>
-                <span className="font-bold text-emerald-600">{presentToday}</span>
+                <span className="font-bold text-primary">{presentToday}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Absent / late / excused</span>
@@ -181,7 +181,7 @@ export default async function AdminDashboard({ params }: { params: Promise<{ slu
               <ul className="divide-y">
                 {upcomingEvents.map((e) => (
                   <li key={e.id} className="flex items-start gap-3 px-5 py-3">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--brand)/0.1)] text-[hsl(var(--brand))]">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--brand) / 0.1)] text-[rgb(var(--brand))]">
                       <CalendarDays className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -256,7 +256,7 @@ export default async function AdminDashboard({ params }: { params: Promise<{ slu
 
       {canAccessPortal(ctx.roles, "admin") ? (
         <p className="text-center text-xs text-muted-foreground">
-          Signed in as {ctx.user?.email}. <Link href={`${base}/notifications`} className="font-semibold text-[hsl(var(--brand))] underline-offset-4 hover:underline">Open notifications</Link>
+          Signed in as {ctx.user?.email}. <Link href={`${base}/notifications`} className="font-semibold text-[rgb(var(--brand))] underline-offset-4 hover:underline">Open notifications</Link>
         </p>
       ) : null}
     </div>

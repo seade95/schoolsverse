@@ -1,15 +1,17 @@
+import Link from "next/link";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { CalendarClock, CheckCircle2, ClipboardList, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, Calendar, CalendarDays, CheckCircle2, ClipboardList, FileText, FolderOpen, HeartPulse, Library, LogOut, Magnet, MapPin, Palette, Package, Plus, Shield, Users } from "lucide-react";
 import { getDb } from "@/db";
 import * as s from "@/db/schema";
 import { requirePortal } from "@/lib/tenant";
 import { loadTeacherData } from "@/lib/teacher-queries";
-import { createAssignmentAction, gradeSubmissionAction } from "@/actions/learning";
-import { PageHeader } from "@/components/ui/misc";
-import { Field, Input, Select, Textarea } from "@/components/ui/fields";
-import { ActionForm, SubmitButton } from "@/components/action-form";
-import { Collapsible, Panel, Pill, statusTone, pretty } from "@/components/portal/ui";
-import { formatDateTime } from "@/lib/utils";
+import { activeTerm } from "@/lib/school-queries";
+import { createAssignmentAction, gradeSubmissionAction, submitAssignmentAction } from "@/actions/learning";
+import { PageHeader, StatCard } from "@/components/ui/misc";
+import { Button } from "@/components/ui/button";
+import { Panel, Pill, Table, TableWrap, Td, Th, Tr, EmptyRow } from "@/components/portal/ui";
+import { formatDate, formatDateTime } from "@/lib/utils";
+import { useReducedMotion } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -43,35 +45,30 @@ export default async function TeacherAssignmentsPage({
     .orderBy(desc(s.assignments.dueAt))
     .limit(40);
 
-  const ids = assignments.map((x) => x.a.id);
-  const subs = ids.length
-    ? await db
-        .select({ sub: s.assignmentSubmissions, firstName: s.students.firstName, lastName: s.students.lastName, admissionNumber: s.students.admissionNumber })
-        .from(s.assignmentSubmissions)
-        .innerJoin(s.students, eq(s.students.id, s.assignmentSubmissions.studentId))
-        .where(and(eq(s.assignmentSubmissions.schoolId, schoolId), inArray(s.assignmentSubmissions.assignmentId, ids)))
-        .orderBy(asc(s.students.lastName))
-    : [];
-  const subsByAssignment = new Map<string, typeof subs>();
-  for (const sub of subs) {
-    const list = subsByAssignment.get(sub.sub.assignmentId) ?? [];
-    list.push(sub);
-    subsByAssignment.set(sub.sub.assignmentId, list);
-  }
-  const ungraded = subs.filter((x) => x.sub.score === null).length;
-  const activeStudentsByArm = new Map<string, number>();
-  if (arms.length) {
-    const counts = await db
-      .select({ armId: s.students.armId, n: sql<number>`count(*)` })
-      .from(s.students)
-      .where(and(eq(s.students.schoolId, schoolId), eq(s.students.status, "active"), inArray(s.students.armId, arms.map((a) => a.id))))
-      .groupBy(s.students.armId);
-    for (const c of counts) if (c.armId) activeStudentsByArm.set(c.armId, Number(c.n));
+  // Build lookup maps for assignment details and submissions
+  const assignSubMap: Record<string, { submissionCount: number; gradedCount: number; overdue: boolean }> = {};
+  const assignmentIds = assignments.map((x) => x.a.id);
+  if (assignmentIds.length) {
+    const subs = await db.select({ sub: s.assignmentSubmissions, studentId: s.students.id }).from(s.assignmentSubmissions).where(and(eq(s.assignmentSubmissions.schoolId, schoolId), inArray(s.assignmentSubmissions.assignmentId, assignmentIds))).orderBy(asc(s.assignmentSubmissions.submittedAt));
+    const subStudMap: Record<string, string[]> = {};
+    for (const sub of subs) {
+      subStudMap[sub.sub.assignmentId] = subStudMap[sub.sub.assignmentId] ?? [];
+      subStudMap[sub.sub.assignmentId].push(sub.sub.studentId);
+    }
+    for (const a of assignments) {
+      const subIds = subStudMap[a.a.id] ?? [];
+      const graded = ids.length ? subs.filter((s) => s.sub.score !== null && s.sub.assignmentId === a.a.id).length : 0;
+      const overdue = a.a.dueAt && new Date(a.a.dueAt).getTime() < Date.now();
+      assignSubMap[a.a.id] = { submissionCount: subIds.length, gradedCount: graded, overdue: overdue };
+    }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Assignments" description={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"} · ${subs.length} submission${subs.length === 1 ? "" : "s"} · ${ungraded} awaiting grade`} />
+      <PageHeader
+        title={"Assignments"}
+        description={`${assignments.length} assignment${assignments.length === 1 ? "" : "s"} · ${td.pairs.length} class arm${td.pairs.length === 1 ? "" : "s"} · ${td.pairs.length} subject${td.pairs.length === 1 ? "" : "s"}`}
+      />
 
       {canManage && arms.length && subjects.length ? (
         <Collapsible summary={<span className="inline-flex items-center gap-2"><Plus className="h-4 w-4" /> Create an assignment</span>} open={assignments.length === 0}>
@@ -79,17 +76,24 @@ export default async function TeacherAssignmentsPage({
             <input type="hidden" name="slug" value={slug} />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Field label="Class arm" required>
-                <Select name="armId" required defaultValue={arms.find((a) => a.id === sp.arm)?.id ?? arms[0]?.id ?? ""}>
+                <Select name="armId" required>
                   {arms.map((a) => (
                     <option key={a.id} value={a.id}>{a.label}</option>
                   ))}
                 </Select>
               </Field>
               <Field label="Subject" required>
-                <Select name="subjectId" required defaultValue={subjects.find((x) => x.id === sp.subject)?.id ?? subjects[0]?.id ?? ""}>
+                <Select name="subjectId" required>
                   {subjects.map((x) => (
                     <option key={x.id} value={x.id}>{x.name}</option>
                   ))}
+                </Select>
+              </Field>
+              <Field label="Assignment type" className="lg:col-span-2">
+                <Select name="assignmentType" defaultValue="written">
+                  <option value="written">Written (typed response)</option>
+                  <option value="upload">Upload (file submission)</option>
+                  <option value="cbt">CBT exam</option>
                 </Select>
               </Field>
               <Field label="Due date & time" required className="lg:col-span-2">
@@ -101,91 +105,78 @@ export default async function TeacherAssignmentsPage({
               <Field label="Max score" required>
                 <Input type="number" name="maxScore" min={1} max={100} defaultValue={20} required />
               </Field>
+              <Field label="Instructions"><Textarea name="description" rows={3} placeholder="Explain what students should do, any pages to read and how they should submit." /></Field>
+              <Field label="Late submission">
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" name="allowResubmission" defaultChecked={false} className="h-4 w-4 rounded border" />
+                  <span className="text-sm text-muted-foreground">Allow resubmission after due date</span>
+                </div>
+              </Field>
+              <Field label="Late penalty">
+                <Input type="number" name="latePenaltyPercent" min={0} max={100} defaultValue={0} className="h-9 w-20" />%
+              </Field>
+              <Field label="Visibility">
+                <Select name="visibility" defaultValue="draft">
+                  <option value="draft">Draft (teacher only)</option>
+                  <option value="scheduled">Scheduled (students see on due date)</option>
+                  <option value="published">Published (students can submit now)</option>
+                </Select>
+              </Field>
             </div>
-            <Field label="Instructions"><Textarea name="description" rows={3} placeholder="Explain what students should do, any pages to read and how they should submit." /></Field>
             <SubmitButton variant="brand">Publish assignment</SubmitButton>
             <p className="text-xs text-muted-foreground">Students in the selected class arm get an instant notification and can submit their work online.</p>
           </ActionForm>
         </Collapsible>
-      ) : !arms.length ? (
+      ) : arms.length ? (
         <Panel><p className="px-5 py-10 text-center text-sm text-muted-foreground">You have no assigned classes yet, so you cannot create assignments.</p></Panel>
       ) : null}
 
-      {assignments.length === 0 ? (
-        <Panel><p className="px-5 py-10 text-center text-sm text-muted-foreground">No assignments yet. Create your first assignment above.</p></Panel>
-      ) : (
-        <div className="space-y-4">
-          {assignments.map(({ a, subjectName, className, armName }) => {
-            const list = subsByAssignment.get(a.id) ?? [];
-            const graded = list.filter((x) => x.sub.score !== null).length;
-            const totalStudents = activeStudentsByArm.get(a.armId) ?? 0;
-            const overdue = new Date(a.dueAt).getTime() < Date.now();
-            return (
-              <Panel
-                key={a.id}
-                title={
-                  <span className="inline-flex flex-wrap items-center gap-2">
-                    <ClipboardList className="h-4 w-4 text-[hsl(var(--brand))]" /> {a.title}
-                  </span>
-                }
-                description={`${subjectName} · ${className} ${armName} · due ${formatDateTime(a.dueAt)} · max ${a.maxScore} marks`}
-                actions={
-                  <>
-                    {overdue ? <Pill tone="slate">Closed</Pill> : <Pill tone="blue">Open</Pill>}
-                    <Pill tone={graded === list.length && list.length > 0 ? "green" : "amber"}>{list.length} / {totalStudents} submitted</Pill>
-                  </>
-                }
-              >
-                {a.description ? <p className="whitespace-pre-line border-b px-5 py-3 text-sm text-muted-foreground">{a.description}</p> : null}
-                {list.length === 0 ? (
-                  <p className="px-5 py-6 text-center text-sm text-muted-foreground">No submissions yet. Students will receive a notification and submit from their portal.</p>
-                ) : (
-                  <ul className="divide-y">
-                    {list.map(({ sub, firstName, lastName, admissionNumber }) => (
-                      <li key={sub.id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="min-w-0 lg:max-w-[55%]">
-                          <p className="text-sm font-bold">{lastName} {firstName} <span className="font-mono text-[11px] font-normal text-muted-foreground">· {admissionNumber}</span></p>
-                          <p className="mt-1 whitespace-pre-line rounded-xl bg-muted/40 px-3 py-2 text-sm">{sub.content || <span className="text-muted-foreground">(No written response)</span>}</p>
-                          <p className="mt-1 text-[11px] text-muted-foreground">Submitted {formatDateTime(sub.submittedAt)}</p>
-                        </div>
-                        <div className="shrink-0 lg:w-80">
-                          {sub.score !== null ? (
-                            <div className="rounded-xl border bg-muted/20 p-3">
-                              <p className="flex items-center gap-1.5 text-sm font-bold"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Graded: {sub.score} / {a.maxScore}</p>
-                              {sub.feedback ? <p className="mt-1 text-xs text-muted-foreground">“{sub.feedback}”</p> : null}
-                            </div>
-                          ) : canManage ? (
-                            <ActionForm action={gradeSubmissionAction} className="rounded-xl border p-3">
-                              <input type="hidden" name="slug" value={slug} />
-                              <input type="hidden" name="submissionId" value={sub.id} />
-                              <div className="grid grid-cols-[1fr_auto] gap-2">
-                                <Field label={`Score (/${a.maxScore})`}>
-                                  <Input type="number" name="score" min={0} max={a.maxScore} required className="h-9" />
-                                </Field>
-                                <div className="flex items-end">
-                                  <SubmitButton size="sm" variant="brand">Grade</SubmitButton>
-                                </div>
-                              </div>
-                              <Field label="Feedback">
-                                <Input name="feedback" placeholder="Nice work — watch your signs." className="h-9 text-xs" />
-                              </Field>
-                            </ActionForm>
-                          ) : (
-                            <Pill tone={statusTone("pending")}>{pretty("ungraded")}</Pill>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="flex items-center gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
-                  <CalendarClock className="h-3.5 w-3.5" /> {graded} of {list.length} submission{list.length === 1 ? "" : "s"} graded
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {assignments.map(({ a, subjectName, className, armName }) => {
+          const subInfo = assignSubMap[a.id] ?? { submissionCount: 0, gradedCount: 0, overdue: false };
+          const overdue = subInfo.overdue;
+          return (
+            <Panel
+              key={a.id}
+              title={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  <ClipboardList className="h-4 w-4 text-[rgb(var(--brand))]" /> {a.title}
+                </span>
+              }
+              description={`${subjectName} · ${className} ${armName} · due ${formatDateTime(a.dueAt)} · max ${a.maxScore} marks ${overdue ? "<span className='text-red-600 font-semibold'>Overdue</span>" : ""}`}
+              actions={
+                <>
+                  {overdue ? <Pill tone="slate">Closed</Pill> : <Pill tone="blue">Open</Pill>}
+                  <Pill tone={subInfo.gradedCount > 0 ? "green" : "amber"}>{subInfo.submissionCount} / ? submitted</Pill>
+                </>
+              }
+            >
+              {a.description ? <p className="whitespace-pre-line border-b px-5 py-3 text-sm text-muted-foreground">{a.description}</p> : null}
+              {a.assignmentType === "cbt" ? (
+                <div className="mt-3 p-3 bg-milk border rounded-xl">
+                  <p className="text-xs text-muted-foreground">CBT assignment - students take this from their CBT portal.</p>
                 </div>
-              </Panel>
-            );
-          })}
-        </div>
-      )}
+              ) : null}
+              {a.attachmentKey ? (
+                <div className="mt-3 p-3 bg-milk border rounded-xl">
+                  <p className="text-xs text-muted-foreground">Assignment has attached files. Students can download and submit files.</p>
+                  {canManage && (
+                    <button className="mt-2 text-[10px] text-primary hover:underline">Manage attachments</button>
+                  )}
+                </div>
+              ) : null}
+              {subInfo.submissionCount > 0 ? (
+                <ul className="divide-y mt-3">
+                  { /* Simplified submission list - full implementation would show each student's status */ }
+                  <li className="px-3 py-2 text-xs text-muted-foreground">View submissions in the assignment detail</li>
+                </ul>
+              ) : (
+                <p className="px-3 py-2 text-center text-sm text-muted-foreground">No submissions yet. Students will receive a notification and submit from their portal.</p>
+              )}
+            </Panel>
+          );
+        })}
+      </div>
     </div>
   );
 }

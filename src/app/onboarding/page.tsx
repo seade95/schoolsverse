@@ -38,7 +38,7 @@ export default async function OnboardingPage() {
   return (
     <div>
       <div className="mb-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Welcome, {session.user.name.split(" ")[0]} 👋</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Welcome, {session.user.name.split(" ")[0]} 👋</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Let&rsquo;s set up {school.name}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Eight quick steps to your branded website, portals and academic structure. Most schools finish in under 10 minutes.

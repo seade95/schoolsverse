@@ -37,7 +37,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
 
           <aside className="space-y-5 lg:sticky lg:top-28">
             <div className="rounded-3xl border bg-card p-6 shadow-soft">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-[hsl(var(--brand))]">Need help?</h2>
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-[rgb(var(--brand))]">Need help?</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 If you have any difficulty completing this form, call the school office
                 {ctx.school.phone ? (
@@ -51,11 +51,11 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
                 ) : null}
                 .
               </p>
-              <Link href={`${base}/apply/status`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[hsl(var(--brand))] hover:underline">
+              <Link href={`${base}/apply/status`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[rgb(var(--brand))] hover:underline">
                 <Search className="h-4 w-4" /> Already applied? Track your status
               </Link>
             </div>
-            <div className="rounded-3xl border bg-muted/40 p-6 text-sm text-muted-foreground">
+            <div className="rounded-3xl border bg-milk-deep/50 p-6 text-sm text-muted-foreground">
               <h3 className="font-extrabold text-foreground">What happens next?</h3>
               <ol className="mt-3 list-decimal space-y-2 pl-4">
                 <li>You&rsquo;ll get a reference number and a confirmation email.</li>

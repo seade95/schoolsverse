@@ -193,7 +193,7 @@ export default async function AdminLibraryPage({ params }: { params: Promise<{ s
             {resources.map((r) => (
               <li key={r.id} className="flex items-start justify-between gap-3 px-5 py-3.5">
                 <div className="flex items-start gap-3">
-                  <FolderOpen className="mt-0.5 h-4 w-4 text-[hsl(var(--brand))]" />
+                  <FolderOpen className="mt-0.5 h-4 w-4 text-[rgb(var(--brand))]" />
                   <div>
                     <a href={r.url ?? "#"} target="_blank" rel="noreferrer" className="text-sm font-semibold hover:underline">{r.title}</a>
                     <p className="text-xs text-muted-foreground">{[r.type, r.level ? LEVELS[r.level as keyof typeof LEVELS]?.label ?? r.level : "All levels", r.description].filter(Boolean).join(" · ")}</p>

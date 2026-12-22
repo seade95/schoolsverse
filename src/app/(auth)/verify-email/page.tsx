@@ -16,7 +16,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <h1 className="mt-5 text-3xl font-extrabold tracking-tight">{result.ok ? "Email verified" : "Link not valid"}</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{result.message}</p>
       <div className="mt-7 flex flex-col gap-2">
-        <Link href={result.ok ? "/login" : "/login"} className="inline-flex h-11 items-center justify-center rounded-xl bg-[hsl(var(--brand))] px-5 text-sm font-semibold text-white">
+        <Link href={result.ok ? "/login" : "/login"} className="inline-flex h-11 items-center justify-center rounded-xl bg-[rgb(var(--brand))] px-5 text-sm font-semibold text-white">
           Continue to login
         </Link>
         <Link href="/" className="inline-flex h-11 items-center justify-center rounded-xl border px-5 text-sm font-semibold">

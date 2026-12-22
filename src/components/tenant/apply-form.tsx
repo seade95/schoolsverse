@@ -88,10 +88,10 @@ export function ApplyForm({ slug, levels, base }: { slug: string; levels: LevelK
           <Textarea id="medicalNotes" name="medicalNotes" rows={3} placeholder="e.g. Asthma — carries an inhaler" />
         </Field>
         <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
-          <input type="checkbox" required className="mt-0.5 h-4 w-4 rounded border-input accent-[hsl(var(--brand))]" />
+          <input type="checkbox" required className="mt-0.5 h-4 w-4 rounded border-input accent-[rgb(var(--brand))]" />
           <span>
             I confirm the information above is accurate and I agree to the school&rsquo;s{" "}
-            <Link href={`${base}/admissions`} className="font-semibold text-[hsl(var(--brand))] underline underline-offset-4">
+            <Link href={`${base}/admissions`} className="font-semibold text-[rgb(var(--brand))] underline underline-offset-4">
               admissions policy
             </Link>
             .

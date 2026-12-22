@@ -54,10 +54,10 @@ export default async function TeacherTimetablePage({ params }: { params: Promise
               const daySlots = slots.filter((x) => x.slot.dayOfWeek === d.n);
               const isToday = today === d.n;
               return (
-                <div key={d.n} className={`sv-card overflow-hidden ${isToday ? "ring-2 ring-[hsl(var(--brand))]" : ""}`}>
+                <div key={d.n} className={`sv-card overflow-hidden ${isToday ? "ring-2 ring-[rgb(var(--brand))]" : ""}`}>
                   <div className="flex items-center justify-between border-b px-4 py-2.5">
                     <p className="text-sm font-extrabold">{d.label}</p>
-                    {isToday ? <span className="rounded-full bg-[hsl(var(--brand))] px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--brand-foreground))]">Today</span> : null}
+                    {isToday ? <span className="rounded-full bg-[rgb(var(--brand))] px-2 py-0.5 text-[10px] font-bold text-[rgb(var(--brand-foreground))]">Today</span> : null}
                   </div>
                   {daySlots.length === 0 ? (
                     <p className="px-4 py-6 text-center text-xs text-muted-foreground">Free day</p>
@@ -65,7 +65,7 @@ export default async function TeacherTimetablePage({ params }: { params: Promise
                     <ul className="divide-y">
                       {daySlots.map(({ slot, subjectName, className, armName }) => (
                         <li key={slot.id} className="px-4 py-3">
-                          <p className="font-mono text-[11px] font-bold text-[hsl(var(--brand))]">{slot.startTime}–{slot.endTime}</p>
+                          <p className="font-mono text-[11px] font-bold text-[rgb(var(--brand))]">{slot.startTime}–{slot.endTime}</p>
                           <p className="text-sm font-semibold">{subjectName}</p>
                           <p className="text-xs text-muted-foreground">{className} {armName}{slot.room ? ` · ${slot.room}` : ""}</p>
                         </li>

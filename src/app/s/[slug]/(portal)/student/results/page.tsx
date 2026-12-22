@@ -80,7 +80,7 @@ export default async function StudentResultsPage({
                 href={`/s/${slug}/student/results?term=${p.termId}`}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                  selected?.termId === p.termId ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted",
+                  selected?.termId === p.termId ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50",
                 )}
               >
                 {p.sessionName} · {p.termName}

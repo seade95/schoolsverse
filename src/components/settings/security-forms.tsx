@@ -87,7 +87,7 @@ export function SecurityForms({
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Panel title={<span className="inline-flex items-center gap-2"><UserRound className="h-4 w-4 text-[hsl(var(--brand))]" /> Profile</span>} description="Your personal details as shown across the portals">
+      <Panel title={<span className="inline-flex items-center gap-2"><UserRound className="h-4 w-4 text-[rgb(var(--brand))]" /> Profile</span>} description="Your personal details as shown across the portals">
         <div className="p-5">
           <ActionForm action={updateProfileAction}>
             <Field label="Email address" hint={emailVerified ? "Verified" : "Not verified yet — check your inbox for a verification link."}>
@@ -104,7 +104,7 @@ export function SecurityForms({
         </div>
       </Panel>
 
-      <Panel title={<span className="inline-flex items-center gap-2"><KeyRound className="h-4 w-4 text-[hsl(var(--brand))]" /> Password</span>} description="Changing your password signs you out of other devices">
+      <Panel title={<span className="inline-flex items-center gap-2"><KeyRound className="h-4 w-4 text-[rgb(var(--brand))]" /> Password</span>} description="Changing your password signs you out of other devices">
         <div className="p-5">
           <ActionForm action={changePasswordAction} resetOnSuccess successMessage="Password changed.">
             <Field label="Current password" required>
@@ -123,9 +123,9 @@ export function SecurityForms({
 
       <Panel
         className="lg:col-span-2"
-        title={<span className="inline-flex items-center gap-2"><Smartphone className="h-4 w-4 text-[hsl(var(--brand))]" /> Two-factor authentication (2FA)</span>}
+        title={<span className="inline-flex items-center gap-2"><Smartphone className="h-4 w-4 text-[rgb(var(--brand))]" /> Two-factor authentication (2FA)</span>}
         description={totpEnabled ? "2FA is active. You will be asked for a 6-digit code from your authenticator app when signing in." : "Add a time-based 6-digit code from Google Authenticator, Authy or 1Password to protect your account."}
-        actions={totpEnabled ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><ShieldCheck className="h-3.5 w-3.5" /> Enabled</span> : <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">Not enabled</span>}
+        actions={totpEnabled ? <span className="inline-flex items-center gap-1 rounded-full bg-lightgreen-100 px-2.5 py-1 text-[11px] font-bold text-primary"><ShieldCheck className="h-3.5 w-3.5" /> Enabled</span> : <span className="rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-bold text-warning-ink">Not enabled</span>}
       >
         <div className="p-5">
           {totpEnabled ? (
@@ -167,15 +167,15 @@ export function SecurityForms({
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Secret key (manual entry)</p>
                       <div className="mt-1.5 flex items-center gap-2">
-                        <code className="flex-1 break-all rounded-xl border bg-muted/40 px-3 py-2 font-mono text-sm font-semibold">{setup.secret}</code>
+                        <code className="flex-1 break-all rounded-xl border bg-milk-deep/50 px-3 py-2 font-mono text-sm font-semibold">{setup.secret}</code>
                         <Button type="button" variant="outline" size="sm" onClick={copySecret}>{copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}</Button>
                       </div>
                       <p className="mt-1.5 text-[11px] text-muted-foreground">Time-based, 6 digits, 30-second period. Keep this secret private.</p>
                     </div>
                     {setup.uri ? (
                       <details className="text-xs text-muted-foreground">
-                        <summary className="cursor-pointer font-semibold text-[hsl(var(--brand))]">Show otpauth link for mobile apps</summary>
-                        <code className="mt-1.5 block break-all rounded-xl border bg-muted/40 px-3 py-2 font-mono text-[11px]">{setup.uri}</code>
+                        <summary className="cursor-pointer font-semibold text-[rgb(var(--brand))]">Show otpauth link for mobile apps</summary>
+                        <code className="mt-1.5 block break-all rounded-xl border bg-milk-deep/50 px-3 py-2 font-mono text-[11px]">{setup.uri}</code>
                       </details>
                     ) : null}
                     <ActionForm action={enableTotpAction} successMessage="Two-factor authentication enabled.">

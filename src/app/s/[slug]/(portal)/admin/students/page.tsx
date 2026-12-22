@@ -191,7 +191,7 @@ export default async function AdminStudentsPage({
                 <Input name="medicalNotes" placeholder="Asthma inhaler" />
               </Field>
             </div>
-            <div className="rounded-2xl border bg-muted/30 p-4">
+            <div className="rounded-2xl border bg-milk p-4">
               <p className="mb-3 text-sm font-bold">Primary parent / guardian</p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Guardian first name">
@@ -243,7 +243,7 @@ export default async function AdminStudentsPage({
                   <Tr key={st.id}>
                     <Td className="font-mono text-xs">{st.admissionNumber}</Td>
                     <Td>
-                      <Link href={`/s/${slug}/admin/students/${st.id}`} className="font-semibold text-[hsl(var(--brand))] hover:underline">
+                      <Link href={`/s/${slug}/admin/students/${st.id}`} className="font-semibold text-[rgb(var(--brand))] hover:underline">
                         {st.lastName} {st.firstName}
                       </Link>
                       <p className="text-xs text-muted-foreground">{st.gender === "female" ? "Female" : "Male"} · {formatDate(st.dateOfBirth)}</p>

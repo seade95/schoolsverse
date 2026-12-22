@@ -60,11 +60,11 @@ export default async function AdminAdmissionsPage({
       <PageHeader title="Admissions" description="Review applications, schedule assessments and enroll accepted students in one click." />
 
       <div className="flex flex-wrap gap-2">
-        <Link href={`/s/${slug}/admin/admissions`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !filter ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>
+        <Link href={`/s/${slug}/admin/admissions`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !filter ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>
           All ({counts.length})
         </Link>
         {STATUSES.map((st) => (
-          <Link key={st} href={`/s/${slug}/admin/admissions?status=${st}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", filter === st ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>
+          <Link key={st} href={`/s/${slug}/admin/admissions?status=${st}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", filter === st ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>
             {pretty(st)} ({countBy.get(st) ?? 0})
           </Link>
         ))}
@@ -98,13 +98,13 @@ export default async function AdminAdmissionsPage({
                     <span className="inline-flex items-center gap-1"><Phone className="h-3.5 w-3.5 text-muted-foreground" /> {app.parentPhone}</span>
                   </div>
                   {(app.previousSchool || app.medicalNotes || app.address) ? (
-                    <div className="grid gap-1 rounded-xl border bg-muted/30 p-3 text-xs">
+                    <div className="grid gap-1 rounded-xl border bg-milk p-3 text-xs">
                       {app.previousSchool ? <p><span className="text-muted-foreground">Previous school:</span> {app.previousSchool}</p> : null}
                       {app.address ? <p><span className="text-muted-foreground">Address:</span> {app.address}</p> : null}
                       {app.medicalNotes ? <p><span className="text-muted-foreground">Medical notes:</span> {app.medicalNotes}</p> : null}
                     </div>
                   ) : null}
-                  {app.decisionNotes ? <p className="rounded-xl border border-[hsl(var(--brand)/0.2)] bg-[hsl(var(--brand)/0.05)] px-3 py-2 text-xs"><strong>Admissions note:</strong> {app.decisionNotes}</p> : null}
+                  {app.decisionNotes ? <p className="rounded-xl border border-[rgb(var(--brand) / 0.2)] bg-[rgb(var(--brand) / 0.05)] px-3 py-2 text-xs"><strong>Admissions note:</strong> {app.decisionNotes}</p> : null}
                   {(eventsBy.get(app.id) ?? []).length ? (
                     <ul className="space-y-1 text-[11px] text-muted-foreground">
                       {(eventsBy.get(app.id) ?? []).slice(0, 4).map((e) => (

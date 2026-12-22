@@ -10,7 +10,7 @@ export function SuspendedNotice({
   return (
     <main id="main" className="sv-mesh flex min-h-dvh items-center justify-center px-4 py-16">
       <div className="sv-card w-full max-w-xl overflow-hidden">
-        <div className="h-2 w-full bg-[linear-gradient(90deg,hsl(var(--brand)),hsl(var(--brand-2)),hsl(var(--tenant-accent)))]" aria-hidden />
+        <div className="h-2 w-full bg-[linear-gradient(90deg,rgb(var(--brand)),rgb(var(--brand-500)),rgb(var(--green-500)))]" aria-hidden />
         <div className="p-7 sm:p-10">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
@@ -32,19 +32,19 @@ export function SuspendedNotice({
           ) : null}
           <div className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
             {school.phone ? (
-              <a href={`tel:${school.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 font-medium hover:bg-muted">
-                <Phone className="h-4 w-4 text-[hsl(var(--brand))]" /> {school.phone}
+              <a href={`tel:${school.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 font-medium hover:bg-lightgreen-50">
+                <Phone className="h-4 w-4 text-[rgb(var(--brand))]" /> {school.phone}
               </a>
             ) : null}
             {school.email ? (
-              <a href={`mailto:${school.email}`} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 font-medium hover:bg-muted">
-                <Mail className="h-4 w-4 text-[hsl(var(--brand))]" /> {school.email}
+              <a href={`mailto:${school.email}`} className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 font-medium hover:bg-lightgreen-50">
+                <Mail className="h-4 w-4 text-[rgb(var(--brand))]" /> {school.email}
               </a>
             ) : null}
           </div>
           <div className="mt-8 border-t pt-5 text-sm text-muted-foreground">
             Are you the school administrator? Reach out to{" "}
-            <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-[hsl(var(--brand))] hover:underline">
+            <a href={`mailto:${BRAND.supportEmail}`} className="font-semibold text-[rgb(var(--brand))] hover:underline">
               {BRAND.supportEmail}
             </a>{" "}
             to restore access.

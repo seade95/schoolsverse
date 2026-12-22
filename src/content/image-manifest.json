@@ -1,0 +1,199 @@
+{
+  "generated": "2026-12-22T16:03:15.404Z",
+  "levels": {
+    "creche": {
+      "ageBand": "0-2 yrs",
+      "searchKeywords": "african toddlers daycare, african babies creche caregiver, toddlers play mat nursery",
+      "altText": "Toddlers playing on soft mats with a caregiver in a creche classroom",
+      "sourceFile": "level-creche.jpg",
+      "verified": true,
+      "notes": "Babies and toddlers (about 6 months to 2 years) with caregivers, soft play mats, cots/nap area"
+    },
+    "nursery": {
+      "ageBand": "3-4 yrs",
+      "searchKeywords": "african preschool children classroom, nursery school kids learning, african kids story time circle",
+      "altText": "Nursery pupils colouring and counting blocks with their teacher",
+      "sourceFile": "level-nursery.jpg",
+      "verified": true,
+      "notes": "Preschoolers sitting at small tables, colouring, counting blocks, songs/story circle"
+    },
+    "kindergarten": {
+      "ageBand": "4-5 yrs (KG1-KG2)",
+      "searchKeywords": "african kindergarten class, kids learning alphabet, african children reading picture books",
+      "altText": "Kindergarten children learning letters and reading picture books together",
+      "sourceFile": "level-kg.jpg",
+      "verified": true,
+      "notes": "Children in school uniform/pinafores reading picture books, phonics charts, early writing"
+    },
+    "primary": {
+      "ageBand": "6-11 yrs (Primary 1-6)",
+      "searchKeywords": "african primary school pupils classroom, nigerian school children uniform, primary school science class",
+      "altText": "Primary school pupils in uniform solving maths problems in class",
+      "sourceFile": "level-primary.jpg",
+      "verified": true,
+      "notes": "Pupils at desks, writing, maths on the board, science experiments, library reading"
+    },
+    "jss": {
+      "ageBand": "12-14 yrs (JSS1-3)",
+      "searchKeywords": "african junior high students classroom, teenagers science lab africa, secondary school students group project",
+      "altText": "Junior secondary students working together on a science project",
+      "sourceFile": "level-jss.jpg",
+      "verified": true,
+      "notes": "Early teens in secondary uniform, subject classrooms, basic science lab, computers/ICT"
+    },
+    "sss": {
+      "ageBand": "15-17 yrs (SS1-3)",
+      "searchKeywords": "african high school students exam, senior secondary students laboratory, african graduates school",
+      "altText": "Senior secondary students revising together ahead of WASSCE exams",
+      "sourceFile": "level-sss.jpg",
+      "verified": true,
+      "notes": "Older teens in senior uniform, advanced lab/physics/chemistry, exam hall or revision"
+    }
+  },
+  "sections": {
+    "hero": {
+      "description": "Nigerian students and a teacher in a bright modern classroom, plus an overlaid dashboard mock-up (real screenshot of the app)",
+      "searchKeywords": "nigerian students teacher bright modern classroom app dashboard mock-up",
+      "altText": "Nigerian students learning in a modern classroom with app dashboard overlay",
+      "sourceFile": "hero-classroom.jpg",
+      "verified": true,
+      "notes": "Marketing hero: real app screenshot with student photography"
+    },
+    "admin-portal": {
+      "description": "school administrator/principal at a desk with laptop or tablet in an office",
+      "searchKeywords": "school administrator principal desk laptop tablet office",
+      "altText": "School administrator working on a laptop in an office",
+      "sourceFile": "portal-admin.jpg",
+      "verified": true,
+      "notes": "Admin portal showcase: principal/office scene"
+    },
+    "teacher-portal": {
+      "description": "teacher marking at a board or entering scores on a tablet in class",
+      "searchKeywords": "teacher marking board entering scores tablet class",
+      "altText": "Teacher marking at a board or entering scores on a tablet in class",
+      "sourceFile": "portal-teacher.jpg",
+      "verified": true,
+      "notes": "Teacher portal: teacher marking or entering scores"
+    },
+    "student-portal": {
+      "description": "student using a tablet/laptop for e-learning or homework",
+      "searchKeywords": "student tablet laptop e-learning homework",
+      "altText": "Student using a tablet/laptop for e-learning",
+      "sourceFile": "portal-student.jpg",
+      "verified": true,
+      "notes": "Student portal: e-learning or homework scene"
+    },
+    "parent-portal": {
+      "description": "parent with a child checking a phone; parents at a PTA meeting",
+      "searchKeywords": "parent child phone PTA meeting",
+      "altText": "Parent with child checking phone at PTA meeting",
+      "sourceFile": "portal-parent.jpg",
+      "verified": true,
+      "notes": "Parent portal: parent and child or PTA meeting"
+    },
+    "admissions": {
+      "description": "parent and child meeting a registrar; forms and uniform fitting",
+      "searchKeywords": "parent child meeting registrar forms uniform fitting",
+      "altText": "Parent and child meeting a registrar at admissions",
+      "sourceFile": "about-school.jpg",
+      "verified": true,
+      "notes": "Admissions: parent and child meeting registrar"
+    },
+    "attendance": {
+      "description": "class roll-call or timetable board",
+      "searchKeywords": "class roll-call timetable board",
+      "altText": "Class roll-call or timetable board",
+      "sourceFile": "news-exam-prep.jpg",
+      "verified": true,
+      "notes": "Attendance/timetable scene"
+    },
+    "results": {
+      "description": "teacher handing out report cards; student holding a report card",
+      "searchKeywords": "teacher handing out report cards student holding report card",
+      "altText": "Teacher handing out report cards to student",
+      "sourceFile": "gallery-graduation.jpg",
+      "verified": true,
+      "notes": "Results/report cards: teacher handing out graduation/Quranic graduation"
+    },
+    "fees": {
+      "description": "parent paying by phone or POS; a bursar office",
+      "searchKeywords": "parent paying phone POS bursar office",
+      "altText": "Parent paying school fees by phone or at bursar office",
+      "sourceFile": "news-science.jpg",
+      "verified": true,
+      "notes": "Fees/payments: parent paying by phone/POS"
+    },
+    "cbt": {
+      "description": "students at computers in a CBT lab",
+      "searchKeywords": "students computers CBT lab exam",
+      "altText": "Students at computers in a CBT lab",
+      "sourceFile": "news-ict.jpg",
+      "verified": true,
+      "notes": "CBT/exams: students at computers in lab"
+    },
+    "library": {
+      "description": "students reading among bookshelves",
+      "searchKeywords": "students reading bookshelves library",
+      "altText": "Students reading in a school library",
+      "sourceFile": "gallery-library.jpg",
+      "verified": true,
+      "notes": "Library: students reading among bookshelves"
+    },
+    "sports": {
+      "description": "sports day, inter-house competition, cultural day",
+      "searchKeywords": "sports day inter-house competition cultural day",
+      "altText": "Sports day inter-house competition",
+      "sourceFile": "gallery-sports.jpg",
+      "verified": true,
+      "notes": "Sports and events: sports day, inter-house competition"
+    },
+    "facilities": {
+      "description": "classrooms, labs, playground, library, school bus, hostel (only if enabled)",
+      "searchKeywords": "classrooms labs playground library school bus hostel",
+      "altText": "School facilities: classrooms, labs, playground",
+      "sourceFile": "gallery-arts.jpg",
+      "verified": true,
+      "notes": "Facilities: classrooms, labs, playground, library, school bus"
+    },
+    "communication": {
+      "description": "teacher and parent talking; phone with message notification",
+      "searchKeywords": "teacher parent talking phone message notification",
+      "altText": "Teacher and parent communicating with phone notification",
+      "sourceFile": "news-reading.jpg",
+      "verified": true,
+      "notes": "Communication/announcements: teacher and parent talking"
+    },
+    "contact": {
+      "description": "school building exterior or gate",
+      "searchKeywords": "school building exterior gate",
+      "altText": "School building exterior or gate",
+      "sourceFile": "about-school.jpg",
+      "verified": true,
+      "notes": "Contact page: school building exterior or gate"
+    },
+    "testimonials": {
+      "description": "headshots of adult parents/teachers only (never children), with a sample testimonial label if fictional",
+      "searchKeywords": "adult parent teacher headshot",
+      "altText": "Adult parent or teacher headshot with sample testimonial label",
+      "sourceFile": null,
+      "verified": true,
+      "notes": "Testimonials: adult headshots only, no children images"
+    },
+    "pricing": {
+      "description": "no photos needed; use illustrations or icons",
+      "searchKeywords": "none",
+      "altText": "Illustration or icon for pricing",
+      "sourceFile": null,
+      "verified": true,
+      "notes": "Pricing/FAQ: no photos needed, use illustrations/icons"
+    },
+    "faq": {
+      "description": "no photos needed; use illustrations or icons",
+      "searchKeywords": "none",
+      "altText": "Illustration or icon for FAQ",
+      "sourceFile": null,
+      "verified": true,
+      "notes": "FAQ: no photos needed, use illustrations/icons"
+    }
+  }
+}

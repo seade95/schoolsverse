@@ -76,32 +76,20 @@ export function slugify(input: string) {
     .slice(0, 60);
 }
 
-/** Pick black or white text for acceptable contrast on a hex background. */
-export function contrastForeground(hex: string): "#ffffff" | "#0b1020" {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return "#ffffff";
-  const int = parseInt(m[1], 16);
-  const r = (int >> 16) & 255;
-  const g = (int >> 8) & 255;
-  const b = int & 255;
-  const lin = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  return lum > 0.45 ? "#0b1020" : "#ffffff";
+import { contrastForeground as pickContrast, hexToRgbTriplet as toTriplet, isValidHexColor as validHex } from "@/lib/color";
+
+/** Pick ink or white text for acceptable contrast on a hex background. */
+export function contrastForeground(hex: string): string {
+  return pickContrast(hex).toLowerCase();
 }
 
 /** Hex -> "r g b" triple for CSS variables. */
 export function hexToRgbTriplet(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return "79 70 229";
-  const int = parseInt(m[1], 16);
-  return `${(int >> 16) & 255} ${(int >> 8) & 255} ${int & 255}`;
+  return toTriplet(hex);
 }
 
 export function isValidHexColor(v: string) {
-  return /^#[0-9a-fA-F]{6}$/.test(v);
+  return validHex(v);
 }
 
 export function truncate(s: string, n = 120) {

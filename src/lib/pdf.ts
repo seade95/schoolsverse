@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { ReportCardData } from "@/lib/results";
+import { PALETTE } from "@/lib/design-tokens";
+import { ensureContrastWithWhite } from "@/lib/color";
 
 /* -------------------------------------------------------------------------- */
 /*  Shared helpers                                                            */
@@ -19,17 +21,35 @@ export function pdfText(input: string | null | undefined): string {
     .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
 }
 
-function hexColor(hex: string | null | undefined, fallback: [number, number, number] = [15, 118, 110]) {
+function hexToTuple(hex: string | null | undefined, fallback: string = PALETTE.green700): [number, number, number] {
   const m = /^#?([0-9a-fA-F]{6})$/.exec(hex ?? "");
-  if (!m) return rgb(fallback[0] / 255, fallback[1] / 255, fallback[2] / 255);
-  const n = parseInt(m[1], 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  const value = m ? m[1] : fallback.replace(/^#/, "");
+  const n = parseInt(value, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-const INK = rgb(0.1, 0.12, 0.14);
-const MUTED = rgb(0.42, 0.45, 0.5);
-const LINE = rgb(0.84, 0.86, 0.89);
-const WHITE = rgb(1, 1, 1);
+function tokenColor(hex: string) {
+  const [r, g, b] = hexToTuple(hex);
+  return rgb(r / 255, g / 255, b / 255);
+}
+
+/** Tenant header colour, auto-darkened until white text passes WCAG AA. */
+function headerColor(hex: string | null | undefined) {
+  return tokenColor(ensureContrastWithWhite(hex && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : PALETTE.green700, 4.5));
+}
+
+const INK = tokenColor(PALETTE.ink);
+const MUTED = tokenColor(PALETTE.inkMuted);
+const LINE = tokenColor(PALETTE.border);
+const WHITE = tokenColor(PALETTE.white);
+const MILK = tokenColor(PALETTE.milk);
+const MILK_DEEP = tokenColor(PALETTE.milkDeep);
+const LIGHTGREEN_100 = tokenColor(PALETTE.lightgreen100);
+const LIGHTGREEN_300 = tokenColor(PALETTE.lightgreen300);
+const GREEN_900 = tokenColor(PALETTE.green900);
+const GREEN_700 = tokenColor(PALETTE.green700);
+const DANGER = tokenColor(PALETTE.danger);
+const DANGER_SOFT = tokenColor(PALETTE.dangerSoft);
 
 function fitText(text: string, font: PDFFont, size: number, maxWidth: number): string {
   let t = pdfText(text);
@@ -145,8 +165,8 @@ export async function buildReportCardPdf(
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
-  const brand = hexColor(report.school.primaryColor);
-  const accent = hexColor(report.school.accentColor, [217, 119, 6]);
+  const brand = headerColor(report.school.primaryColor);
+  const accent = tokenColor(PALETTE.green600);
   doc.setTitle(`${report.student.name} - ${report.term.name} Report Sheet`);
   doc.setAuthor(report.school.name);
   doc.setSubject("Student terminal report sheet");
@@ -264,12 +284,12 @@ export async function buildReportCardPdf(
 
   const drawTableHead = () => {
     const rowH = 19;
-    page.drawRectangle({ x: MARGIN, y: y - rowH, width: contentWidth, height: rowH, color: brand });
+    page.drawRectangle({ x: MARGIN, y: y - rowH, width: contentWidth, height: rowH, color: LIGHTGREEN_100 });
     let x = MARGIN;
     for (const c of cols) {
       const label = fitText(c.label, bold, 6.6, c.w - 6);
       const tx = c.align === "right" ? x + c.w - 5 - bold.widthOfTextAtSize(label, 6.6) : c.align === "center" ? x + (c.w - bold.widthOfTextAtSize(label, 6.6)) / 2 : x + 5;
-      page.drawText(label, { x: tx, y: y - 13, size: 6.6, font: bold, color: WHITE });
+      page.drawText(label, { x: tx, y: y - 13, size: 6.6, font: bold, color: INK });
       x += c.w;
     }
     y -= rowH;
@@ -285,7 +305,7 @@ export async function buildReportCardPdf(
   report.subjects.forEach((s, idx) => {
     ensureSpace(rowH + 4);
     if (y === A4[1] - 54 - 14) drawTableHead();
-    if (idx % 2 === 1) page.drawRectangle({ x: MARGIN, y: y - rowH, width: contentWidth, height: rowH, color: rgb(0.965, 0.972, 0.98) });
+    if (idx % 2 === 1) page.drawRectangle({ x: MARGIN, y: y - rowH, width: contentWidth, height: rowH, color: MILK });
     const values: Record<string, string> = {
       sn: String(idx + 1),
       subject: s.subject,
@@ -328,7 +348,7 @@ export async function buildReportCardPdf(
       y: y - 22,
       width: colW - (i === 0 || i === summary.length - 1 ? 3 : 6),
       height: 24,
-      color: rgb(0.95, 0.97, 0.98),
+      color: MILK,
       borderColor: LINE,
       borderWidth: 0.5,
     });
@@ -349,7 +369,7 @@ export async function buildReportCardPdf(
     ensureSpace(boxH + 10);
     page.drawText(title.toUpperCase(), { x: MARGIN, y, size: 6.4, font: bold, color: MUTED });
     y -= 6;
-    page.drawRectangle({ x: MARGIN, y: y - boxH + 8, width: contentWidth, height: boxH, color: rgb(0.985, 0.988, 0.992), borderColor: LINE, borderWidth: 0.5 });
+    page.drawRectangle({ x: MARGIN, y: y - boxH + 8, width: contentWidth, height: boxH, color: MILK, borderColor: LINE, borderWidth: 0.5 });
     let ly = y - 6;
     for (const line of lines) {
       if (line) page.drawText(line, { x: MARGIN + 8, y: ly, size: 8.2, font, color: INK });
@@ -425,7 +445,7 @@ export async function buildReceiptPdf(input: ReceiptPdfInput): Promise<Uint8Arra
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
-  const brand = hexColor(school.primaryColor);
+  const brand = headerColor(school.primaryColor);
   doc.setTitle(`Receipt ${payment.reference}`);
   doc.setAuthor(school.name);
 
@@ -454,8 +474,8 @@ export async function buildReceiptPdf(input: ReceiptPdfInput): Promise<Uint8Arra
 
   // Status stamp for non-success
   if (payment.status !== "success") {
-    page.drawRectangle({ x: M, y: y - 24, width: CW, height: 26, color: rgb(1, 0.95, 0.95), borderColor: rgb(0.9, 0.5, 0.5), borderWidth: 0.6 });
-    page.drawText(`STATUS: ${payment.status.toUpperCase()} - this document is not valid as proof of payment.`, { x: M + 10, y: y - 15, size: 8.5, font: bold, color: rgb(0.65, 0.15, 0.15) });
+    page.drawRectangle({ x: M, y: y - 24, width: CW, height: 26, color: DANGER_SOFT, borderColor: DANGER, borderWidth: 0.6 });
+    page.drawText(`STATUS: ${payment.status.toUpperCase()} - this document is not valid as proof of payment.`, { x: M + 10, y: y - 15, size: 8.5, font: bold, color: DANGER });
     y -= 38;
   }
 
@@ -463,7 +483,7 @@ export async function buildReceiptPdf(input: ReceiptPdfInput): Promise<Uint8Arra
   const half = (CW - 14) / 2;
   const infoBox = (title: string, rows: [string, string][], x: number) => {
     const h = 22 + rows.length * 15;
-    page.drawRectangle({ x, y: y - h, width: half, height: h, color: rgb(0.98, 0.985, 0.99), borderColor: LINE, borderWidth: 0.5 });
+    page.drawRectangle({ x, y: y - h, width: half, height: h, color: MILK, borderColor: LINE, borderWidth: 0.5 });
     page.drawText(title, { x: x + 10, y: y - 15, size: 7, font: bold, color: brand });
     rows.forEach(([k, v], i) => {
       const ry = y - 31 - i * 15;
@@ -494,9 +514,9 @@ export async function buildReceiptPdf(input: ReceiptPdfInput): Promise<Uint8Arra
   page.drawText("INVOICE BREAKDOWN", { x: M, y, size: 7, font: bold, color: MUTED });
   y -= 8;
   const rowH = 20;
-  page.drawRectangle({ x: M, y: y - rowH, width: CW, height: rowH, color: brand });
-  page.drawText("DESCRIPTION", { x: M + 8, y: y - 13, size: 7, font: bold, color: WHITE });
-  page.drawText("AMOUNT", { x: W - M - 8 - bold.widthOfTextAtSize("AMOUNT", 7), y: y - 13, size: 7, font: bold, color: WHITE });
+  page.drawRectangle({ x: M, y: y - rowH, width: CW, height: rowH, color: LIGHTGREEN_100 });
+  page.drawText("DESCRIPTION", { x: M + 8, y: y - 13, size: 7, font: bold, color: INK });
+  page.drawText("AMOUNT", { x: W - M - 8 - bold.widthOfTextAtSize("AMOUNT", 7), y: y - 13, size: 7, font: bold, color: INK });
   y -= rowH;
   for (const item of invoice.items.length ? invoice.items : [{ name: "School fees", amount: invoice.total }]) {
     if (y < 210) break;
@@ -523,13 +543,13 @@ export async function buildReceiptPdf(input: ReceiptPdfInput): Promise<Uint8Arra
 
   // Amount paid highlight
   y -= 10;
-  page.drawRectangle({ x: M, y: y - 52, width: CW, height: 52, color: rgb(0.94, 0.99, 0.96), borderColor: rgb(0.62, 0.86, 0.72), borderWidth: 0.7 });
-  page.drawText("AMOUNT PAID", { x: M + 12, y: y - 17, size: 7.2, font: bold, color: rgb(0.1, 0.45, 0.3) });
-  page.drawText(money(school.currency, payment.amount), { x: M + 12, y: y - 38, size: 20, font: bold, color: rgb(0.07, 0.4, 0.26) });
+  page.drawRectangle({ x: M, y: y - 52, width: CW, height: 52, color: LIGHTGREEN_100, borderColor: LIGHTGREEN_300, borderWidth: 0.7 });
+  page.drawText("AMOUNT PAID", { x: M + 12, y: y - 17, size: 7.2, font: bold, color: GREEN_700 });
+  page.drawText(money(school.currency, payment.amount), { x: M + 12, y: y - 38, size: 20, font: bold, color: GREEN_900 });
   const words = `${numberToWords(payment.amount)} ${school.currency === "NGN" ? "naira" : school.currency} only`;
   const wordLines = wrapText(words, italic, 8.2, CW * 0.5);
   wordLines.slice(0, 2).forEach((line, i) => {
-    page.drawText(line, { x: M + CW * 0.48, y: y - 21 - i * 11, size: 8.2, font: italic, color: rgb(0.12, 0.35, 0.25) });
+    page.drawText(line, { x: M + CW * 0.48, y: y - 21 - i * 11, size: 8.2, font: italic, color: GREEN_900 });
   });
   page.drawText(fitText(`Due date: ${invoice.dueDate}`, font, 7.6, CW * 0.5), { x: M + CW * 0.48, y: y - 44, size: 7.6, font, color: MUTED });
   y -= 72;
@@ -572,8 +592,8 @@ export async function buildIdCardPdf(input: IdCardPdfInput): Promise<Uint8Array>
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const brand = hexColor(school.primaryColor);
-  const secondary = hexColor(school.secondaryColor, [15, 23, 42]);
+  const brand = headerColor(school.primaryColor);
+  const secondary = tokenColor(PALETTE.green900);
   doc.setTitle(`Student ID - ${student.name}`);
   doc.setAuthor(school.name);
 
@@ -598,7 +618,7 @@ export async function buildIdCardPdf(input: IdCardPdfInput): Promise<Uint8Array>
   const photoY = y0 + 70;
   const photoW = 96;
   const photoH = 112;
-  page.drawRectangle({ x: photoX, y: photoY, width: photoW, height: photoH, color: rgb(0.93, 0.95, 0.97), borderColor: LINE, borderWidth: 0.7 });
+  page.drawRectangle({ x: photoX, y: photoY, width: photoW, height: photoH, color: LIGHTGREEN_100, borderColor: LINE, borderWidth: 0.7 });
   let photoDrawn = false;
   if (input.photo?.bytes?.length) {
     try {
@@ -625,7 +645,7 @@ export async function buildIdCardPdf(input: IdCardPdfInput): Promise<Uint8Array>
   page.drawText(fitText(student.name, bold, 16, infoW), { x: infoX, y: iy, size: 16, font: bold, color: INK });
   iy -= 16;
   page.drawText(fitText(student.className, bold, 9.5, infoW), { x: infoX, y: iy, size: 9.5, font: bold, color: brand });
-  page.drawText(fitText(student.status.toUpperCase(), bold, 6.8, 60), { x: x0 + cardW - 14 - bold.widthOfTextAtSize(student.status.toUpperCase(), 6.8), y: iy + 2, size: 6.8, font: bold, color: student.status === "active" ? rgb(0.09, 0.5, 0.32) : MUTED });
+  page.drawText(fitText(student.status.toUpperCase(), bold, 6.8, 60), { x: x0 + cardW - 14 - bold.widthOfTextAtSize(student.status.toUpperCase(), 6.8), y: iy + 2, size: 6.8, font: bold, color: student.status === "active" ? GREEN_700 : MUTED });
   iy -= 16;
   const details: [string, string][] = [
     ["Admission No.", student.admissionNumber],
@@ -657,7 +677,7 @@ export async function buildIdCardPdf(input: IdCardPdfInput): Promise<Uint8Array>
   }
 
   // Footer band
-  page.drawRectangle({ x: x0, y: y0, width: cardW, height: 54, color: rgb(0.965, 0.972, 0.98) });
+  page.drawRectangle({ x: x0, y: y0, width: cardW, height: 54, color: MILK_DEEP });
   page.drawLine({ start: { x: x0, y: y0 + 54 }, end: { x: x0 + cardW, y: y0 + 54 }, thickness: 0.6, color: LINE });
   page.drawText(fitText(`Emergency contact: ${input.guardian ? `${input.guardian.name} - ${input.guardian.phone}` : "See school office"}`, bold, 8, cardW - 28), { x: x0 + 14, y: y0 + 38, size: 8, font: bold, color: INK });
   page.drawText(fitText("If found, please return to the school address above.", font, 7.2, cardW - 28), { x: x0 + 14, y: y0 + 26, size: 7.2, font, color: MUTED });

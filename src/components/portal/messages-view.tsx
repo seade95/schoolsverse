@@ -39,7 +39,7 @@ export function MessagesView({
                   <li key={t.id}>
                     <Link
                       href={`${base}?thread=${t.id}`}
-                      className={cn("block px-4 py-3 transition-colors", active ? "bg-[hsl(var(--brand)/0.08)]" : "hover:bg-muted/40")}
+                      className={cn("block px-4 py-3 transition-colors", active ? "bg-[rgb(var(--brand) / 0.08)]" : "hover:bg-milk-deep/50")}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-bold">{t.others.join(", ") || t.subject}</p>
@@ -57,7 +57,7 @@ export function MessagesView({
 
         {contacts.length ? (
           <details className="group sv-card overflow-hidden" open={threads.length === 0}>
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-bold text-[hsl(var(--brand))]">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-bold text-[rgb(var(--brand))]">
               <MessageSquarePlus className="h-4 w-4" /> New conversation
             </summary>
             <div className="border-t p-5">
@@ -92,10 +92,10 @@ export function MessagesView({
           <div className="max-h-[460px] space-y-4 overflow-y-auto p-5">
             {selected.messages.map((m) => (
               <div key={m.id} className={cn("flex gap-3", m.mine ? "flex-row-reverse" : "")}>
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--brand)/0.12)] text-[11px] font-bold text-[hsl(var(--brand))]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--brand) / 0.12)] text-[11px] font-bold text-[rgb(var(--brand))]">
                   {initials(m.senderName === "You" ? "You" : m.senderName)}
                 </div>
-                <div className={cn("max-w-[80%] rounded-2xl px-4 py-2.5 text-sm", m.mine ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "bg-muted")}>
+                <div className={cn("max-w-[80%] rounded-2xl px-4 py-2.5 text-sm", m.mine ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "bg-muted")}>
                   <p className="whitespace-pre-line">{m.body}</p>
                   <p className={cn("mt-1 text-[10px]", m.mine ? "opacity-80" : "text-muted-foreground")}>{formatDateTime(m.createdAt)}</p>
                 </div>

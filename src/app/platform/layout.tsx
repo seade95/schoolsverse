@@ -34,15 +34,15 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-milk">
       {impersonating ? (
-        <div className="border-b border-amber-500/40 bg-amber-500/15">
+        <div className="border-b border-warning/40 bg-warning-soft">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="font-semibold text-amber-950 dark:text-amber-100">
+            <p className="font-semibold text-warning-ink">
               Impersonation active — you are viewing <strong>{impersonating.name}</strong> as audited platform staff.
             </p>
             <div className="flex items-center gap-2">
-              <Link href={`/s/${impersonating.slug}/admin`} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-700/30 px-2.5 py-1 text-xs font-bold hover:bg-amber-500/20">
+              <Link href={`/s/${impersonating.slug}/admin`} className="inline-flex items-center gap-1.5 rounded-lg border border-warning/40 px-2.5 py-1 text-xs font-bold hover:bg-warning-soft">
                 <Globe className="h-3.5 w-3.5" /> Open school admin
               </Link>
               <ActionForm action={stopImpersonationAction} className="!space-y-0">
@@ -54,22 +54,22 @@ export default async function PlatformLayout({ children }: { children: React.Rea
           </div>
         </div>
       ) : null}
-      <header className="border-b bg-background">
+      <header className="border-b border-border bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/platform" className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,hsl(var(--brand)),hsl(var(--brand-2)))] text-[hsl(var(--brand-foreground))]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand text-brand-foreground">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-extrabold leading-tight">{BRAND.name}</span>
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-[hsl(var(--brand))]">Platform console</span>
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[rgb(var(--brand))]">Platform console</span>
             </span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link href="/" className="hidden rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-muted sm:inline-flex">
+            <Link href="/" className="hidden rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-lightgreen-50 sm:inline-flex">
               View site
             </Link>
-            <Link href="/settings/security" className="hidden items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-muted md:inline-flex">
+            <Link href="/settings/security" className="hidden items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-lightgreen-50 md:inline-flex">
               {session.user.name}
             </Link>
             <form action={logoutAction}>

@@ -99,11 +99,11 @@ export default async function AdminResultsPage({
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/s/${slug}/admin/results?term=${term.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !armFilter ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>
+            <Link href={`/s/${slug}/admin/results?term=${term.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", !armFilter ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>
               All arms ({sheets.length})
             </Link>
             {armsWithSheets.map((a) => (
-              <Link key={a.id} href={`/s/${slug}/admin/results?term=${term.id}&arm=${a.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", armFilter?.id === a.id ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]" : "hover:bg-muted")}>
+              <Link key={a.id} href={`/s/${slug}/admin/results?term=${term.id}&arm=${a.id}`} className={cn("rounded-full border px-3 py-1.5 text-xs font-semibold", armFilter?.id === a.id ? "bg-[rgb(var(--brand))] text-[rgb(var(--brand-foreground))]" : "hover:bg-lightgreen-50")}>
                 {a.label} ({sheets.filter((x) => x.r.armId === a.id).length})
               </Link>
             ))}
@@ -180,7 +180,7 @@ export default async function AdminResultsPage({
                         </Td>
                         <Td className="max-w-[320px]">
                           <details className="group">
-                            <summary className="cursor-pointer list-none text-xs font-semibold text-[hsl(var(--brand))]">
+                            <summary className="cursor-pointer list-none text-xs font-semibold text-[rgb(var(--brand))]">
                               {r.teacherComment || r.principalComment ? "View / edit" : "Add comments"}
                             </summary>
                             <div className="pt-3">

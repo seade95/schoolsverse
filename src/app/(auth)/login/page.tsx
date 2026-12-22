@@ -30,16 +30,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to {BRAND.name}?{" "}
-        <Link href="/signup" className="font-semibold text-[hsl(var(--brand))] hover:underline">
+        <Link href="/signup" className="font-semibold text-[rgb(var(--brand))] hover:underline">
           Create your school free
         </Link>
       </p>
 
-      <div className="mt-8 rounded-2xl border bg-muted/40 p-4">
+      <div className="mt-8 rounded-2xl border bg-milk-deep/50 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Try the demo school</p>
         <p className="mt-1.5 text-sm text-muted-foreground">
           Explore Sunrise Academy with different roles.{" "}
-          <Link href="/s/demo/login" className="font-semibold text-[hsl(var(--brand))] hover:underline">
+          <Link href="/s/demo/login" className="font-semibold text-[rgb(var(--brand))] hover:underline">
             Demo portal logins →
           </Link>
         </p>

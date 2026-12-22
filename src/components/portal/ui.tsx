@@ -17,10 +17,10 @@ export function Panel({
   return (
     <section className={cn("sv-card overflow-hidden", className)}>
       {title || actions ? (
-        <div className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             {title ? <h2 className="text-sm font-extrabold tracking-tight sm:text-base">{title}</h2> : null}
-            {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+            {description ? <p className="mt-0.5 text-xs text-ink-muted">{description}</p> : null}
           </div>
           {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
@@ -39,25 +39,25 @@ export function Table({ children, className }: { children: React.ReactNode; clas
 }
 
 export function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <th className={cn("whitespace-nowrap border-b bg-muted/50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground", className)}>{children}</th>;
+  return <th className={cn("whitespace-nowrap border-b border-border bg-lightgreen-100/70 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-ink", className)}>{children}</th>;
 }
 
 export function Td({ children, className, colSpan }: { children?: React.ReactNode; className?: string; colSpan?: number }) {
   return (
-    <td colSpan={colSpan} className={cn("border-b px-4 py-3 align-middle", className)}>
+    <td colSpan={colSpan} className={cn("border-b border-border px-4 py-3 align-middle", className)}>
       {children}
     </td>
   );
 }
 
 export function Tr({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <tr className={cn("last:[&>td]:border-b-0 hover:bg-muted/25", className)}>{children}</tr>;
+  return <tr className={cn("bg-white transition-colors even:bg-milk-deep/40 last:[&>td]:border-b-0 hover:bg-lightgreen-50", className)}>{children}</tr>;
 }
 
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-10 text-center text-sm text-muted-foreground">
+      <td colSpan={colSpan} className="px-4 py-10 text-center text-sm text-ink-muted">
         {children}
       </td>
     </tr>
@@ -65,17 +65,17 @@ export function EmptyRow({ colSpan, children }: { colSpan: number; children: Rea
 }
 
 const TONES: Record<string, string> = {
-  green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  red: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  blue: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-  slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
-  brand: "bg-[hsl(var(--brand)/0.12)] text-[hsl(var(--brand))]",
+  green: "bg-lightgreen-300 text-green-900",
+  amber: "bg-warning-soft text-warning-ink",
+  red: "bg-danger-soft text-danger",
+  blue: "bg-info-soft text-info",
+  violet: "bg-milk-deep text-ink-muted",
+  slate: "bg-milk-deep text-ink-muted",
+  brand: "bg-brand-100 text-brand-900",
 };
 
 export function Pill({ children, tone = "slate", className }: { children: React.ReactNode; tone?: keyof typeof TONES | string; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize", TONES[tone] ?? TONES.slate, className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-chip px-2.5 py-0.5 text-[11px] font-bold capitalize", TONES[tone] ?? TONES.slate, className)}>{children}</span>;
 }
 
 export function statusTone(status: string): string {
@@ -113,23 +113,23 @@ export function Collapsible({
       <summary
         className={cn(
           "flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-bold",
-          tone === "brand" ? "text-[hsl(var(--brand))]" : "",
+          tone === "brand" ? "text-primary" : "",
         )}
       >
         {summary}
-        <span className="text-xs font-semibold text-muted-foreground transition-transform group-open:rotate-180">▾</span>
+        <span className="text-xs font-semibold text-ink-muted transition-transform group-open:rotate-180">▾</span>
       </summary>
-      <div className="border-t p-5">{children}</div>
+      <div className="border-t border-border p-5">{children}</div>
     </details>
   );
 }
 
 export function InlineStat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-2xl border bg-card px-4 py-3">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
+    <div className="rounded-card border border-border bg-white px-4 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{label}</p>
       <p className="mt-1 text-xl font-extrabold tracking-tight">{value}</p>
-      {hint ? <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[11px] text-ink-muted">{hint}</p> : null}
     </div>
   );
 }
