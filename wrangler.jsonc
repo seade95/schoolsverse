@@ -1,12 +1,14 @@
 // Wrangler configuration for Schoolsverse
 // See: https://developers.cloudflare.com/wrangler/configuration/
-// See: https://opennextjs.cloudflare.dev/guide/wrangler
+// See: https://opennextjs.cloudflare.com/cloudflare/get-started
 
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
+
   // Application name
   "name": "schoolsverse",
 
-  // Main entry point for the Cloudflare Worker
+  // Main entry point for the Cloudflare Worker (built by OpenNext)
   "main": ".open-next/worker.js",
 
   // Compatibility date for Cloudflare Workers runtime
@@ -21,38 +23,38 @@
     "binding": "ASSETS"
   },
 
-  // Local development environment bindings
-  "env": {
-    "dev": {
-      "DB": "./data/schoolsverse.sqlite",
-      "KV": {},
-      "R2": {},
-      "QUEUE": {},
-      "AI": {},
-      "DO": "ExamTimer",
-      "DURABLE_OBJECTS": "ExamTimer"
-    },
-
-    // Staging environment bindings (set via --env or CI)
-    "staging": {
-      "DB": "",
-      "KV": "",
-      "R2": "",
-      "QUEUE": "",
-      "AI": "",
-      "DO": "",
-      "DURABLE_OBJECTS": ""
-    },
-
-    // Production environment bindings (set via CI secrets)
-    "production": {
-      "DB": "",
-      "KV": "",
-      "R2": "",
-      "QUEUE": "",
-      "AI": "",
-      "DO": "",
-      "DURABLE_OBJECTS": ""
+  // Production bindings
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "schoolsverse-db",
+      "database_id": "4b2b30d6-77d4-48f9-8e10-87cb4d47f733"
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "180d6f7c0795425da5b6cc11ce2bcb56"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "schoolsverse-storage"
+    }
+  ],
+
+  // Service binding used by OpenNext for cache revalidation
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "schoolsverse"
+    }
+  ],
+
+  // Public runtime configuration
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://schoolsverse.seadesamuel5.workers.dev",
+    "NEXT_PUBLIC_ROOT_DOMAIN": "schoolsverse.seadesamuel5.workers.dev"
   }
 }

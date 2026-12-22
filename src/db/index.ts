@@ -41,6 +41,11 @@ export async function getDb(): Promise<AppDb> {
     }
     return g.__svD1Db;
   }
+  // Inside the Worker there is no filesystem or native better-sqlite3; fail
+  // with a clear configuration error instead of trying to open the local DB.
+  if (bindings) {
+    throw new Error("Cloudflare D1 binding `DB` is not configured for this Worker.");
+  }
   return getLocalDb();
 }
 
