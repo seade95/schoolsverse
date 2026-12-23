@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { asc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { plans } from "@/db/schema";
 import { LandingNav } from "@/components/marketing/navbar";
 import { Hero } from "@/components/marketing/hero";
 import {
@@ -19,40 +16,22 @@ import {
   TrustStrip,
   type PricingPlan,
 } from "@/components/marketing/sections";
-import { PLAN_ROWS } from "@/db/seed";
 import { BRAND } from "@/config/brand";
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — ${BRAND.tagline}`,
+  title: `${BRAND.name} - ${BRAND.tagline}`,
   description: BRAND.description,
   alternates: { canonical: "/" },
 };
 
-export const dynamic = "force-dynamic";
+const pricing: PricingPlan[] = [
+  { code: "trial", name: "Free trial", description: "14 days. No card needed.", priceMonthly: 0, priceAnnual: 0, maxStudents: 50, features: ["Up to 50 students", "All core modules", "Email support"] },
+  { code: "starter", name: "Starter", description: "For small schools getting organised.", priceMonthly: 15000, priceAnnual: 150000, maxStudents: 150, features: ["Up to 150 students", "All core modules", "Parent portal", "Email support"] },
+  { code: "growth", name: "Growth", description: "For growing schools that need more.", priceMonthly: 35000, priceAnnual: 350000, maxStudents: 500, features: ["Up to 500 students", "Everything in Starter", "CBT exams", "Priority support"] },
+  { code: "enterprise", name: "Enterprise", description: "For large schools and groups.", priceMonthly: 75000, priceAnnual: 750000, maxStudents: 2000, features: ["Up to 2,000 students", "Everything in Growth", "Custom domain", "Dedicated support"] },
+];
 
-async function loadPlans(): Promise<PricingPlan[]> {
-  try {
-    const db = await getDb();
-    const rows = await db.select().from(plans).where(eq(plans.isActive, true)).orderBy(asc(plans.sortOrder));
-    if (rows.length) {
-      return rows.map((p) => ({
-        code: p.code,
-        name: p.name,
-        description: p.description,
-        priceMonthly: p.priceMonthly,
-        priceAnnual: p.priceAnnual,
-        maxStudents: p.maxStudents,
-        features: p.featuresJson ?? [],
-      }));
-    }
-  } catch (err) {
-    console.error("[home] could not load plans, using defaults", err);
-  }
-  return PLAN_ROWS.map((p) => ({ ...p, features: p.features }));
-}
-
-export default async function HomePage() {
-  const pricing = await loadPlans();
+export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",

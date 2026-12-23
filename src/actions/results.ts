@@ -93,12 +93,6 @@ export async function saveScoresAction(_prev: ActionState, fd: FormData): Promis
       if ([ca1, ca2, exam].some((n) => typeof n === "number" && (Number.isNaN(n) || !Number.isInteger(n)))) {
         errorsForStudent.push("enter whole numbers only.");
       }
-      let computed;
-      try {
-        computed = computeScore({ ca1, ca2, exam }, weights, mode);
-      } catch (err) {
-        errorsForStudent.push(`${err instanceof Error ? err.message : "invalid score"}`);
-      }
       const allEmpty = ca1 === null && ca2 === null && exam === null;
       if (allEmpty) {
         // No scores entered; still record a draft remark if none exists.

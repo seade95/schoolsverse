@@ -19,7 +19,7 @@ async function admin(slug: string): Promise<TenantContext> {
 
 /* --------------------------------- Library --------------------------------- */
 
-function libraryCtx(slug: string) {
+async function libraryCtx(slug: string) {
   const ctx = await getTenantContext(slug);
   if (!ctx) throw new Error("School not found.");
   if (!ctx.user) throw new Error("User not authenticated.");
