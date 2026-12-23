@@ -25,16 +25,16 @@ export const ROLE_LABELS: Record<Role, string> = {
   parent: "Parent / Guardian",
 };
 
-export const PORTALS = ["admin", "teacher", "student", "parent"] as const;
+export const PORTALS = ["admin", "teacher", "student", "parent", "librarian", "registrar"] as const;
 export type Portal = (typeof PORTALS)[number];
 
 export const PORTAL_ROLES: Record<Portal, Role[]> = {
   admin: ["super_admin", "school_admin", "principal", "vice_principal", "bursar"],
-  registrar: ["registrar"],
-  librarian: ["librarian"],
   teacher: ["teacher"],
   student: ["student"],
   parent: ["parent"],
+  librarian: ["librarian"],
+  registrar: ["registrar"],
 };
 
 export const PERMISSIONS = [

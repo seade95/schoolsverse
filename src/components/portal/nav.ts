@@ -107,6 +107,19 @@ export function navForPortal(portal: Portal, slug: string): PortalNavGroup[] {
       },
     ];
   }
+  if (portal === "registrar") {
+    return [
+      {
+        label: "Admissions",
+        items: [
+          { href: `${b}/registrar`, label: "Dashboard", icon: "LayoutDashboard", exact: true },
+          { href: `${b}/registrar/applications`, label: "Applications", icon: "ClipboardList" },
+          { href: `${b}/registrar/enquiries`, label: "Enquiries", icon: "MessageSquare" },
+          { href: `${b}/registrar/reports`, label: "Reports", icon: "BarChart3" },
+        ],
+      },
+    ];
+  }
   if (portal === "student") {
     return [
       {

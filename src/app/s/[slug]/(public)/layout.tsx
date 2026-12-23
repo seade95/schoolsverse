@@ -31,7 +31,18 @@ export default async function PublicTenantLayout({ children, params }: { childre
   ];
   const portal = resolvePortal(ctx.roles, ctx.activeRole);
   const isMember = Boolean(ctx.user && portal);
-  const portalLabel = portal === "admin" ? "Admin portal" : portal === "teacher" ? "Teacher portal" : portal === "student" ? "Student portal" : "Parent portal";
+  const portalLabel =
+    portal === "admin"
+      ? "Admin portal"
+      : portal === "teacher"
+      ? "Teacher portal"
+      : portal === "student"
+      ? "Student portal"
+      : portal === "librarian"
+      ? "Library portal"
+      : portal === "registrar"
+      ? "Registrar portal"
+      : "Parent portal";
   const cta = {
     apply: `${base}/apply`,
     portalLabel,

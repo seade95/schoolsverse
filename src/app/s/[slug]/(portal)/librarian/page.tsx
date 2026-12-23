@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { and, asc, eq, sql } from "drizzle-orm";
-import { BookOpen, Calendar, CheckCircle, Clock, FolderOpen, Home, Laptop, ListOrdered, LucideIcon, Magnet, MapPin, Palette, Package, Shield, Star, Staggered, Users } from "lucide-react";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { BookOpen, Calendar, CheckCircle, Clock, FolderOpen, Home, Laptop, ListOrdered, LucideIcon, Magnet, MapPin, Palette, Package, Shield, Star, Users } from "lucide-react";
 import { getDb } from "@/db";
 import * as s from "@/db/schema";
 import { requirePortal } from "@/lib/tenant";
@@ -44,11 +44,10 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       status: s.libraryLoans.status,
       firstName: s.students.firstName,
       lastName: s.students.lastName,
-      className: s.classes.name,
+      className: sql<string | null>`null`,
     })
     .from(s.libraryLoans)
     .innerJoin(s.libraryBooks, eq(s.libraryBooks.id, s.libraryLoans.bookId))
-    .leftJoin(s.classes, eq(s.classes.id, s.libraryLoans.classId))  // Note: may need adjustment
     .innerJoin(s.students, eq(s.students.id, s.libraryLoans.studentId))
     .where(eq(s.libraryLoans.schoolId, schoolId))
     .orderBy(desc(s.libraryLoans.borrowedAt))
@@ -76,7 +75,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
     })
     .from(s.libraryLoans)
     .innerJoin(s.libraryBooks, eq(s.libraryBooks.id, s.libraryLoans.bookId))
-    .where(and(eq(s.libraryLoans.schoolId, schoolId), eq(s.libraryLoans.status, "returned"), sql`${s.libraryLoans.returnedAt} >= ${today} AND ${s.libraryLoans.returnedAt} < ${sql`date_add(${today}, interval 1 day)`}`))
+    .where(and(eq(s.libraryLoans.schoolId, schoolId), eq(s.libraryLoans.status, "returned"), sql`${s.libraryLoans.returnedAt} >= ${today}`))
     .limit(50),
 
     // Overdue books
