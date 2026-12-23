@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </Link>
       </p>
 
-      <div className="mt-8 rounded-2xl border bg-milk-deep/50 p-4">
+      <div className="mt-8 rounded-2xl border bg-muted/40 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Try the demo school</p>
         <p className="mt-1.5 text-sm text-muted-foreground">
           Explore Sunrise Academy with different roles.{" "}
