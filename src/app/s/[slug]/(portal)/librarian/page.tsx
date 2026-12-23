@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { BookOpen, Calendar, CheckCircle, Clock, FolderOpen, Home, Laptop, ListOrdered, LucideIcon, Magnet, MapPin, Palette, Package, Shield, Star, Users } from "lucide-react";
+import { BookOpen, Calendar, CheckCircle, Clock, DollarSign, FolderOpen, HeartPulse, ListOrdered, Package, Palette, Star, Users } from "lucide-react";
 import { getDb } from "@/db";
 import * as s from "@/db/schema";
 import { requirePortal } from "@/lib/tenant";
-import { LEVELS, LEVEL_KEYS } from "@/lib/levels";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
-import { Panel, Pill, Table, TableWrap, Td, Th, Tr, EmptyRow } from "@/components/portal/ui";
+import { Panel, Pill, Table, TableWrap, Td, Th, Tr } from "@/components/portal/ui";
 import { formatMoney } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -61,10 +60,14 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       loan: s.libraryLoans,
       title: s.libraryBooks.title,
       studentId: s.libraryLoans.studentId,
+      firstName: s.students.firstName,
+      lastName: s.students.lastName,
+      level: s.students.level,
     })
     .from(s.libraryLoans)
     .innerJoin(s.libraryBooks, eq(s.libraryBooks.id, s.libraryLoans.bookId))
-    .where(and(eq(s.libraryLoans.schoolId, schoolId), sql`${s.libraryLoans.borrowedAt} >= ${today}`))
+    .innerJoin(s.students, eq(s.students.id, s.libraryLoans.studentId))
+    .where(and(eq(s.libraryLoans.schoolId, schoolId), sql`date(${s.libraryLoans.borrowedAt} / 1000, 'unixepoch') = ${today}`))
     .limit(50),
 
     // Today's returns
@@ -72,10 +75,15 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       loan: s.libraryLoans,
       title: s.libraryBooks.title,
       studentId: s.libraryLoans.studentId,
+      firstName: s.students.firstName,
+      lastName: s.students.lastName,
+      level: s.students.level,
+      returnedAt: s.libraryLoans.returnedAt,
     })
     .from(s.libraryLoans)
     .innerJoin(s.libraryBooks, eq(s.libraryBooks.id, s.libraryLoans.bookId))
-    .where(and(eq(s.libraryLoans.schoolId, schoolId), eq(s.libraryLoans.status, "returned"), sql`${s.libraryLoans.returnedAt} >= ${today}`))
+    .innerJoin(s.students, eq(s.students.id, s.libraryLoans.studentId))
+    .where(and(eq(s.libraryLoans.schoolId, schoolId), eq(s.libraryLoans.status, "returned"), sql`date(${s.libraryLoans.returnedAt} / 1000, 'unixepoch') = ${today}`))
     .limit(50),
 
     // Overdue books
@@ -84,9 +92,13 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       title: s.libraryBooks.title,
       studentId: s.libraryLoans.studentId,
       dueAt: s.libraryLoans.dueAt,
+      firstName: s.students.firstName,
+      lastName: s.students.lastName,
+      level: s.students.level,
     })
     .from(s.libraryLoans)
     .innerJoin(s.libraryBooks, eq(s.libraryBooks.id, s.libraryLoans.bookId))
+    .innerJoin(s.students, eq(s.students.id, s.libraryLoans.studentId))
     .where(and(eq(s.libraryLoans.schoolId, schoolId), eq(s.libraryLoans.status, "borrowed"), sql`${s.libraryLoans.dueAt} < ${today}`))
     .limit(100),
 
@@ -99,6 +111,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       status: s.libraryRequests.status,
       firstName: s.students.firstName,
       lastName: s.students.lastName,
+      level: s.students.level,
       className: s.classes.name,
     })
     .from(s.libraryRequests)
@@ -222,8 +235,8 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                   {pendingRequests.map((req) => (
                     <Tr key={req.request.id}>
                       <Td>
-                        <p className="font-semibold">{req.student.firstName} {req.student.lastName}</p>
-                        <p className="text-xs text-muted-foreground">{req.student.level}</p>
+                        <p className="font-semibold">{req.firstName} {req.lastName}</p>
+                        <p className="text-xs text-muted-foreground">{req.level}</p>
                       </Td>
                       <Td className="text-center">{req.className || "—"}</Td>
                       <Td>{req.title}</Td>
@@ -274,8 +287,8 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                       {todayBorrows.map((borrow) => (
                         <Tr key={borrow.loan.id}>
                           <Td>
-                            <p className="font-semibold">{borrow.student.firstName} {borrow.student.lastName}</p>
-                            <p className="text-xs text-muted-foreground">{borrow.student.level}</p>
+                            <p className="font-semibold">{borrow.firstName} {borrow.lastName}</p>
+                            <p className="text-xs text-muted-foreground">{borrow.level}</p>
                           </Td>
                           <Td>{borrow.title}</Td>
                           <Td className="text-xs">{formatDateTime(borrow.loan.borrowedAt)}</Td>
@@ -310,8 +323,8 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                       {todayReturns.map((ret) => (
                         <Tr key={ret.loan.id}>
                           <Td>
-                            <p className="font-semibold">{ret.student.firstName} {ret.student.lastName}</p>
-                            <p className="text-xs text-muted-foreground">{ret.student.level}</p>
+                            <p className="font-semibold">{ret.firstName} {ret.lastName}</p>
+                            <p className="text-xs text-muted-foreground">{ret.level}</p>
                           </Td>
                           <Td>{ret.title}</Td>
                           <Td className="text-xs">{formatDateTime(ret.loan.returnedAt)}</Td>
@@ -352,17 +365,17 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                       <Tr key={ol.loan.id}>
                         <Td className="font-semibold">{ol.title}</Td>
                         <Td>
-                          <p className="font-semibold">{ol.student.firstName} {ol.student.lastName}</p>
-                          <p className="text-xs text-muted-foreground">{ol.student.level}</p>
+                          <p className="font-semibold">{ol.firstName} {ol.lastName}</p>
+                          <p className="text-xs text-muted-foreground">{ol.level}</p>
                         </Td>
                         <Td className="text-xs">{formatDate(ol.dueAt)}</Td>
                         <Td className="text-center">{Math.round(daysLate)}</Td>
                         <Td className="text-right font-bold">₦{fineAmount.toLocaleString()}</Td>
                         <Td className="text-right">
                           <Button variant="outline" size="sm">Mark returned</Button>
-                          <Button variant="outline" size="sm" ml-1>Send reminder</Button>
-                          <Button variant="outline" size="sm" ml-1>Renew</Button>
-                          <Button variant="destructive" size="sm" ml-1>Record lost</Button>
+                          <Button variant="outline" size="sm" className="ml-1 text-xs">Send reminder</Button>
+                          <Button variant="outline" size="sm" className="ml-1 text-xs">Renew</Button>
+                          <Button variant="destructive" size="sm" className="ml-1 text-xs">Record lost</Button>
                         </Td>
                       </Tr>
                     );
@@ -384,7 +397,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                 <li key={i} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
                     <p className="truncate text-sm font-semibold">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">Borrowed {item.count} time{s}</p>
+                    <p className="text-xs text-muted-foreground">Borrowed {item.count} time{item.count === 1 ? "" : "s"}</p>
                   </div>
                   <span className="text-[11px] text-muted-foreground">{i + 1}</span>
                 </li>
@@ -402,7 +415,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
                 <li key={i} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
                     <p className="truncate text-sm font-semibold">{item.student}</p>
-                    <p className="text-xs text-muted-foreground">{item.count} book{s}</p>
+                    <p className="text-xs text-muted-foreground">{item.count} book{item.count === 1 ? "" : "s"}</p>
                   </div>
                   <span className="text-[11px] text-muted-foreground">{i + 1}</span>
                 </li>
@@ -421,7 +434,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
               {Object.entries(categoryCounts).map(([category, count]) => (
                 <li key={category} className="flex items-center justify-between gap-3 px-5 py-3">
                   <span>{category}</span>
-                  <span className="text-[11px]">{count} title{s}</span>
+                  <span className="text-[11px]">{count} title{count === 1 ? "" : "s"}</span>
                 </li>
               ))}
             </ul>
@@ -433,8 +446,8 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
             <p className="px-5 py-8 text-center text-sm text-muted-foreground">No books in catalogue yet. Add your first book to get started.</p>
           ) : (
             <ul className="divide-y">
-              {books.slice(0, 5).map((b) => (
-                <li key={b.id} className="flex items-center justify-between gap-3 px-5 py-3">
+              {books.slice(0, 5).map((b, i) => (
+                <li key={b.title + "-" + b.isbn + "-" + i} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
                     <p className="truncate text-sm font-semibold">{b.title}</p>
                     <p className="text-xs text-muted-foreground">{b.author || "—"} · {b.category}</p>
