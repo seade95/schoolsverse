@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { and, eq, sql } from "drizzle-orm";
-import { BarChart3, Building2, Calendar, ClipboardList, CreditCard, CalendarDays, HeartPulse, Package, Users } from "lucide-react";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { Banknote, HeartPulse, Receipt, TrendingDown } from "lucide-react";
 import { getDb } from "@/db";
 import * as s from "@/db/schema";
 import { requirePortal } from "@/lib/tenant";
-import { formatDate, formatMoney } from "@/lib/utils";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Panel, Table, TableWrap, Td, Th, Tr, EmptyRow } from "@/components/portal/ui";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BursarDashboard({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const ctx = await requirePortal(slug, "admin");
+  const ctx = await requirePortal(slug, "bursar");
   const db = await getDb();
   const schoolId = ctx.school.id;
   const today = new Date().toISOString().slice(0, 10);
@@ -33,13 +33,14 @@ export default async function BursarDashboard({ params }: { params: Promise<{ sl
     // Expenses summary
     db.select({ total: sql`coalesce(sum(${s.expenses.amount}), 0)` }).from(s.expenses).where(eq(s.expenses.schoolId, schoolId)),
     
-    // Fee balances per class/level
+    // Fee balances per class level
     db.select({
       level: s.classes.level,
-      outstanding: sql`coalesce(sum(case when ${s.invoices.status} in ('unpaid','partial') then ${s.invoices.total} - ${s.invoices.amountPaid} else 0 end), 0)`,
-      count: sql`count(*)`,
+      outstanding: sql<number>`coalesce(sum(case when ${s.invoices.status} in ('unpaid','partial') then ${s.invoices.total} - ${s.invoices.amountPaid} else 0 end), 0)`,
+      count: sql<number>`count(*)`,
     }).from(s.invoices)
-    .innerJoin(s.classes, eq(s.classes.id, s.invoices.classId).optional())
+    .leftJoin(s.students, eq(s.students.id, s.invoices.studentId))
+    .leftJoin(s.classes, eq(s.classes.id, s.students.classId))
     .where(eq(s.invoices.schoolId, schoolId))
     .groupBy(s.classes.level)
     .orderBy(s.classes.level),
@@ -61,9 +62,9 @@ export default async function BursarDashboard({ params }: { params: Promise<{ sl
   })
     .from(s.invoices)
     .innerJoin(s.students, eq(s.students.id, s.invoices.studentId))
-    .leftJoin(s.classes, eq(s.classes.id, s.invoices.classId))
+    .leftJoin(s.classes, eq(s.classes.id, s.students.classId))
     .where(and(eq(s.invoices.schoolId, schoolId), sql`${s.invoices.status} in ('unpaid','partial')`))
-    .orderBy(s.invoices.total.desc())
+    .orderBy(desc(s.invoices.total))
     .limit(10);
 
   // Payment trend (last 7 days) - simplified
@@ -73,21 +74,22 @@ export default async function BursarDashboard({ params }: { params: Promise<{ sl
     amount: s.payments.amount,
     paidAt: s.payments.paidAt,
     reference: s.payments.reference,
+    method: s.payments.method,
   })
     .from(s.payments)
-    .where(and(eq(s.payments.schoolId, schoolId), s.payments.paidAt >= Number(sevenDaysAgo.getTime()), eq(s.payments.status, "success")))
-    .orderBy(s.payments.paidAt.desc())
+    .where(and(eq(s.payments.schoolId, schoolId), gte(s.payments.paidAt, sevenDaysAgo), eq(s.payments.status, "success")))
+    .orderBy(desc(s.payments.paidAt))
     .limit(20);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={`Bursar Dashboard`}
-        description={`${ctx.school.name} · Finance • ${ctx.school.level ? ctx.school.level.toUpperCase() : ""}`}
+        description={`${ctx.school.name} · Finance${ctx.levels.length ? ` • ${ctx.levels.join(", ").toUpperCase()}` : ""}`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Fees outstanding" value={formatMoney(outstanding, ctx.school.currency ?? "NGN")} icon={<Receipt className="h-4 w-4" />} hint={`${unpaidCount} unpaid/partial invoice${unpaidCount === 1 ? "" : "s"}`} tone="red" />
+        <StatCard label="Fees outstanding" value={formatMoney(outstanding, ctx.school.currency ?? "NGN")} icon={<Receipt className="h-4 w-4" />} hint={`${unpaidCount} unpaid/partial invoice${unpaidCount === 1 ? "" : "s"}`} />
         <StatCard label="Collected (all time)" value={formatMoney(collected, ctx.school.currency ?? "NGN")} icon={<Banknote className="h-4 w-4" />} hint={`${formatMoney(totalPayments, ctx.school.currency ?? "NGN")} in successful payments`} />
         <StatCard label="Expenses (all time)" value={formatMoney(totalExpenses, ctx.school.currency ?? "NGN")} icon={<TrendingDown className="h-4 w-4" />} />
         <StatCard label="Payment success rate" value={"100%"} icon={<HeartPulse className="h-4 w-4" />} />
@@ -147,7 +149,7 @@ export default async function BursarDashboard({ params }: { params: Promise<{ sl
                     <Tr key={p.reference}>
                       <Td className="font-mono text-xs">{p.reference}</Td>
                       <Td className="font-semibold">₦{p.amount.toLocaleString()}</Td>
-                      <Td className="capitalize text-xs text-muted-foreground">—</Td>
+                      <Td className="capitalize text-xs text-muted-foreground">{p.method.replace(/_/g, " ")}</Td>
                       <Td className="text-xs">{formatDateTime(p.paidAt)}</Td>
                     </Tr>
                   ))}
@@ -173,9 +175,9 @@ export default async function BursarDashboard({ params }: { params: Promise<{ sl
           ) : (
             <ul className="divide-y">
               {feeBalances.map((fb) => (
-                <li key={fb.level} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span>{fb.level || "—"}</span>
-                  <span>₦{fb.outstanding.toLocaleString()} ({fb.count} invoices)</span>
+                <li key={fb.level ?? "unassigned"} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <span>{fb.level || "Unassigned"}</span>
+                  <span>{formatMoney(Number(fb.outstanding ?? 0), ctx.school.currency ?? "NGN")} ({Number(fb.count ?? 0)} invoices)</span>
                 </li>
               ))}
             </ul>

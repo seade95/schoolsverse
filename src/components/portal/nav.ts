@@ -15,6 +15,22 @@ export interface PortalNavGroup {
 
 export function navForPortal(portal: Portal, slug: string): PortalNavGroup[] {
   const b = `/s/${slug}`;
+  if (portal === "bursar") {
+    return [
+      {
+        label: "Finance",
+        items: [
+          { href: `${b}/bursar`, label: "Dashboard", icon: "LayoutDashboard", exact: true },
+          { href: `${b}/admin/fees`, label: "Fees & invoices", icon: "Receipt", permission: "fees:read" },
+          { href: `${b}/admin/payments`, label: "Payments", icon: "Wallet", permission: "fees:read" },
+          { href: `${b}/admin/expenses`, label: "Expenses", icon: "TrendingDown", permission: "fees:read" },
+          { href: `${b}/admin/reports`, label: "Reports", icon: "BarChart3", permission: "reports:read" },
+          { href: `${b}/admin/communication`, label: "Communication", icon: "Megaphone", permission: "communication:read" },
+          { href: `${b}/admin/billing`, label: "Subscription & billing", icon: "CreditCard", permission: "billing:manage" },
+        ],
+      },
+    ];
+  }
   if (portal === "admin") {
     return [
       {
@@ -91,19 +107,7 @@ export function navForPortal(portal: Portal, slug: string): PortalNavGroup[] {
     return [
       {
         label: "Library",
-        items: [
-          { href: `${b}/librarian`, label: "Dashboard", icon: "LayoutDashboard", exact: true },
-          { href: `${b}/librarian/catalogue`, label: "Catalogue", icon: "BookOpen" },
-          { href: `${b}/librarian/issue-return`, label: "Issue & Return", icon: "FileText" },
-          { href: `${b}/librarian/requests`, label: "Book requests", icon: "MessageSquare" },
-          { href: `${b}/librarian/borrowers`, label: "Borrowers / Members", icon: "Users" },
-          { href: `${b}/librarian/overdue`, label: "Overdue & fines", icon: "Clock" },
-          { href: `${b}/librarian/reservations`, label: "Reservations", icon: "Link" },
-          { href: `${b}/librarian/categories`, label: "Categories & shelves", icon: "Folder" },
-          { href: `${b}/librarian/stock-take`, label: "Stock take", icon: "Package" },
-          { href: `${b}/librarian/reports`, label: "Reports", icon: "BarChart3" },
-          { href: `${b}/librarian/settings`, label: "Library settings", icon: "Settings" },
-        ],
+        items: [{ href: `${b}/librarian`, label: "Dashboard", icon: "LayoutDashboard", exact: true }],
       },
     ];
   }
@@ -111,12 +115,7 @@ export function navForPortal(portal: Portal, slug: string): PortalNavGroup[] {
     return [
       {
         label: "Admissions",
-        items: [
-          { href: `${b}/registrar`, label: "Dashboard", icon: "LayoutDashboard", exact: true },
-          { href: `${b}/registrar/applications`, label: "Applications", icon: "ClipboardList" },
-          { href: `${b}/registrar/enquiries`, label: "Enquiries", icon: "MessageSquare" },
-          { href: `${b}/registrar/reports`, label: "Reports", icon: "BarChart3" },
-        ],
+        items: [{ href: `${b}/registrar`, label: "Dashboard", icon: "LayoutDashboard", exact: true }],
       },
     ];
   }

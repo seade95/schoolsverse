@@ -45,6 +45,8 @@ export default async function TenantLoginPage({
       ? "Teacher portal"
       : sp.portal === "admin"
       ? "Staff & admin portal"
+      : sp.portal === "bursar"
+      ? "Bursar portal"
       : sp.portal === "parent"
       ? "Parent portal"
       : sp.portal === "librarian"

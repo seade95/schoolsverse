@@ -26,7 +26,9 @@ import { notify, sendEmail, emailLayout, absoluteUrl } from "@/lib/messaging";
 async function adminCtx(slug: string): Promise<TenantContext> {
   const ctx = await getTenantContext(slug);
   if (!ctx) throw new Error("School not found.");
-  if (!ctx.user || !canAccessPortal(ctx.roles, "admin")) throw new Error("You do not have access to the admin portal.");
+  if (!ctx.user) throw new Error("User not authenticated.");
+  const allowed = canAccessPortal(ctx.roles, "admin") || canAccessPortal(ctx.roles, "registrar") || canAccessPortal(ctx.roles, "bursar");
+  if (!allowed) throw new Error("You do not have access to this portal.");
   return ctx;
 }
 
