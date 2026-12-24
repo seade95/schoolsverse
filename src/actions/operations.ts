@@ -28,7 +28,7 @@ async function libraryCtx(slug: string) {
 
 export async function addBookAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const ctx = libraryCtx(String(fd.get("slug") ?? ""));
+    const ctx = await libraryCtx(String(fd.get("slug") ?? ""));
     if (!ctx.can("library:manage")) throw new Error("You do not have permission to add books to the library.");
     const parsed = parseWith(bookSchema, { title: fd.get("title"), author: fd.get("author") ?? "", isbn: fd.get("isbn") ?? "", category: fd.get("category") ?? "", copiesTotal: fd.get("copiesTotal") || 1 });
     if (!parsed.ok) return parsed.state;
@@ -53,7 +53,7 @@ export async function addBookAction(_prev: ActionState, fd: FormData): Promise<A
 
 export async function issueLoanAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const ctx = libraryCtx(String(fd.get("slug") ?? ""));
+    const ctx = await libraryCtx(String(fd.get("slug") ?? ""));
     if (!ctx.can("library:issue")) throw new Error("You do not have permission to issue books.");
     const parsed = parseWith(loanSchema, { bookId: fd.get("bookId"), studentId: fd.get("studentId"), dueAt: fd.get("dueAt") });
     if (!parsed.ok) return parsed.state;
@@ -74,7 +74,7 @@ export async function issueLoanAction(_prev: ActionState, fd: FormData): Promise
 
 export async function returnLoanAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const ctx = libraryCtx(String(fd.get("slug") ?? ""));
+    const ctx = await libraryCtx(String(fd.get("slug") ?? ""));
     if (!ctx.can("library:manage")) throw new Error("You do not have permission to return books.");
     const id = String(fd.get("id") ?? "");
     const db = await getDb();
@@ -92,7 +92,7 @@ export async function returnLoanAction(_prev: ActionState, fd: FormData): Promis
 
 export async function approveRequestAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const ctx = libraryCtx(String(fd.get("slug") ?? ""));
+    const ctx = await libraryCtx(String(fd.get("slug") ?? ""));
     if (!ctx.can("library:requests")) throw new Error("You do not have permission to approve book requests.");
     const requestId = String(fd.get("requestId") ?? "");
     const action = String(fd.get("action") ?? ""); // "approve" | "reject" | "ready"
@@ -113,19 +113,21 @@ export async function approveRequestAction(_prev: ActionState, fd: FormData): Pr
 
 export async function recordFineAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const ctx = libraryCtx(String(fd.get("slug") ?? ""));
+    const ctx = await libraryCtx(String(fd.get("slug") ?? ""));
     if (!ctx.can("library:settings")) throw new Error("You do not have permission to record fines.");
     const loanId = String(fd.get("loanId") ?? "");
     const amount = Number(fd.get("amount") ?? 0);
     const reason = String(fd.get("reason") ?? "Overdue").trim() || "Overdue";
-    if (!loanId || amount <= 0) return fail("Valid loan ID and amount required.");
+    if (!loanId || !Number.isFinite(amount) || amount <= 0) return fail("Valid loan ID and amount required.");
     const db = await getDb();
+    const loan = (await db.select().from(s.libraryLoans).where(and(eq(s.libraryLoans.id, loanId), eq(s.libraryLoans.schoolId, ctx.school.id))).limit(1))[0];
+    if (!loan) return fail("Loan not found.");
     // Check if fine already exists for this loan
     const existing = (await db.select().from(s.libraryFines).where(and(eq(s.libraryFines.loanId, loanId), eq(s.libraryFines.schoolId, ctx.school.id))).limit(1))[0];
     if (existing) {
       await db.update(s.libraryFines).set({ amount, reason, status: "unpaid", paidAt: null }).where(eq(s.libraryFines.id, existing.id));
     } else {
-      await db.insert(s.libraryFines).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, loanId, amount, reason, status: "unpaid" });
+      await db.insert(s.libraryFines).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, loanId, studentId: loan.studentId, amount, reason, status: "unpaid" });
     }
     revalidatePath(`/s/${ctx.school.slug}/librarian/overdue`);
     return succeed(`Fine of ${ctx.school.currency ?? "NGN"} ${amount} recorded for loan ${loanId}.`);

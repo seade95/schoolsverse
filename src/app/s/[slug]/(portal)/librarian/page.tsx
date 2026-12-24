@@ -191,7 +191,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
     <div className="space-y-6">
       <PageHeader
         title={`Library Dashboard`}
-        description={`${ctx.school.name} · Library • ${ctx.school.level ? ctx.school.level.toUpperCase() : ""}`}
+        description={`${ctx.school.name} · Library`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -202,15 +202,15 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Overdue books" value={overdueCount} icon={<Clock className="h-4 w-4" />} hint={"Red count: books past due date"} tone="red" />
-        <StatCard label="Due today" value={dueTodayCount} icon={<Calendar className="h-4 w-4" />} hint="Books due today" tone="lightgreen" />
-        <StatCard label="Returns today" value={returnsToday} icon={<CheckCircle className="h-4 w-4" />} hint="Books returned today" tone="green" />
-        <StatCard label="Pending requests" value={pendingRequestsCount} icon={<ListOrdered className="h-4 w-4" />} hint="Students waiting for books" tone="amber" />
+        <StatCard label="Overdue books" value={overdueCount} icon={<Clock className="h-4 w-4" />} hint="Books past due date" />
+        <StatCard label="Due today" value={dueTodayCount} icon={<Calendar className="h-4 w-4" />} hint="Books due today" />
+        <StatCard label="Returns today" value={returnsToday} icon={<CheckCircle className="h-4 w-4" />} hint="Books returned today" />
+        <StatCard label="Pending requests" value={pendingRequestsCount} icon={<ListOrdered className="h-4 w-4" />} hint="Students waiting for books" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active borrowers" value={activeBorrowers.length} icon={<Users className="h-4 w-4" />} hint="Students & staff with books out" />
-        <StatCard label="Fines outstanding" value={formatMoney(finesOutstanding, ctx.school.currency ?? "NGN")} icon={<DollarSign className="h-4 w-4" />} hint={finesCount} tone="red" />
+        <StatCard label="Fines outstanding" value={formatMoney(finesOutstanding, ctx.school.currency ?? "NGN")} icon={<DollarSign className="h-4 w-4" />} hint={`${finesCount} fine${finesCount === 1 ? "" : "s"}`} />
         <StatCard label="Most borrowed" value={"Top 5"} icon={<HeartPulse className="h-4 w-4" />} />
         <StatCard label="By category" value={"See below"} icon={<Palette className="h-4 w-4" />} />
       </div>

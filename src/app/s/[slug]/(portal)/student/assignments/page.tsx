@@ -1,15 +1,22 @@
-import { and, asc, desc, eq } from "drizzle-orm";
-import { ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, FileText, FolderOpen, HeartPulse, Library, LogOut, Magnet, MapPin, Palette, Package, Plus, Shield, Users } from "lucide-react";
+import { and, asc, eq, ne } from "drizzle-orm";
+import { CheckCircle2, Clock, ClipboardList, FileUp, Send } from "lucide-react";
 import { getDb } from "@/db";
+import * as s from "@/db/schema";
+import { requirePortal } from "@/lib/tenant";
 import { currentStudent } from "@/lib/portal-data";
 import { submitAssignmentAction } from "@/actions/learning";
+import { ActionForm, SubmitButton } from "@/components/action-form";
+import { Field, Input, Textarea } from "@/components/ui/fields";
 import { PageHeader } from "@/components/ui/misc";
-import { Button } from "@/components/ui/button";
-import { Panel, Pill, Table, TableWrap, Td, Th, Tr, EmptyRow } from "@/components/portal/ui";
-import { formatDate, formatDateTime } from "@/lib/utils";
-import { useReducedMotion } from "react";
+import { Panel, Pill } from "@/components/portal/ui";
+import { signedUrl } from "@/lib/storage";
+import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+type SubmissionView = typeof s.assignmentSubmissions.$inferSelect & {
+  files: { name: string; url: string | null }[];
+};
 
 export default async function StudentAssignmentsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,7 +41,7 @@ export default async function StudentAssignmentsPage({ params }: { params: Promi
           .from(s.assignments)
           .innerJoin(s.subjects, eq(s.subjects.id, s.assignments.subjectId))
           .leftJoin(s.staff, eq(s.staff.id, s.assignments.teacherId))
-          .where(and(eq(s.assignments.schoolId, schoolId), eq(s.assignments.armId, student.armId)))
+          .where(and(eq(s.assignments.schoolId, schoolId), eq(s.assignments.armId, student.armId), ne(s.assignments.visibility, "draft")))
           .orderBy(asc(s.assignments.dueAt))
       : Promise.resolve([]),
     db
@@ -42,7 +49,21 @@ export default async function StudentAssignmentsPage({ params }: { params: Promi
       .from(s.assignmentSubmissions)
       .where(and(eq(s.assignmentSubmissions.schoolId, schoolId), eq(s.assignmentSubmissions.studentId, student.id))),
   ]);
-  const subByAssignment = new Map(submissions.map((x) => [x.assignmentId, x]));
+
+  const subByAssignment = new Map<string, SubmissionView>();
+  for (const sub of submissions) {
+    const storedFiles = sub.filesJson?.length
+      ? sub.filesJson
+      : sub.fileKey
+        ? [{ key: sub.fileKey, name: sub.fileName ?? "Submitted file" }]
+        : [];
+    const files: { name: string; url: string | null }[] = [];
+    for (const f of storedFiles) {
+      files.push({ name: f.name, url: await signedUrl(f.key, 3600) });
+    }
+    subByAssignment.set(sub.assignmentId, { ...sub, files });
+  }
+
   const ordered = [...assignments].sort((x, y) => {
     const xs = subByAssignment.get(x.a.id);
     const ys = subByAssignment.get(y.a.id);
@@ -82,27 +103,20 @@ export default async function StudentAssignmentsPage({ params }: { params: Promi
                   <Panel
                     key={a.id}
                     title={<span className="inline-flex flex-wrap items-center gap-2"><ClipboardList className="h-4 w-4 text-[rgb(var(--brand))]" /> {a.title}</span>}
-                    description={`${subjectName}${teacherFirst ? ` · ${teacherLast} ${teacherFirst}` : ""} · due ${formatDateTime(a.dueAt)} · max ${a.maxScore} marks ${overdue ? "<span className='text-red-600 font-semibold'>Overdue</span>" : ""}`}
+                    description={`${subjectName}${teacherFirst ? ` · ${teacherLast} ${teacherFirst}` : ""} · due ${formatDateTime(a.dueAt)} · max ${a.maxScore} marks ${overdue ? "<span class='text-red-600 font-semibold'>Overdue</span>" : ""}`}
                     actions={<Pill tone={overdue ? "red" : "amber"}>{overdue ? "Overdue" : "Due"}</Pill>}
                   >
                     {a.description ? <p className="whitespace-pre-line border-b px-5 py-3 text-sm text-muted-foreground">{a.description}</p> : null}
                     <div className="p-5">
                       {isUploadType ? (
-                        <div className="rounded-xl border border-lightgreen-300 bg-lightgreen-50 p-3 text-sm">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Your submitted file</p>
-                          {subByAssignment.get(a.id)?.fileName ? (
-                            <p className="mt-1 whitespace-pre-line">
-                              <a href={`/api/assignment-files/${a.id}/${subByAssignment.get(a.id)?.fileKey}?download=1`} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                                {subByAssignment.get(a.id)?.fileName}
-                              </a>
-                            </p>
-                          ) : (
-                            <p className="mt-1 text-muted-foreground">No file submitted yet.</p>
-                          )}
-                          {!subByAssignment.get(a.id)?.content && subByAssignment.get(a.id)?.fileName ? (
-                            <p className="mt-2 text-xs text-muted-foreground">File uploaded successfully. Teacher will review and grade.</p>
-                          ) : null}
-                        </div>
+                        <ActionForm action={submitAssignmentAction}>
+                          <input type="hidden" name="slug" value={slug} />
+                          <input type="hidden" name="assignmentId" value={a.id} />
+                          <Field label="Upload your work" required hint="Choose 1–10 files. PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPG or PNG. Maximum 20 MB each.">
+                            <Input type="file" name="files" multiple required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.jpg,.jpeg,.png" />
+                          </Field>
+                          <SubmitButton variant="brand"><FileUp /> Upload assignment</SubmitButton>
+                        </ActionForm>
                       ) : (
                         <ActionForm action={submitAssignmentAction}>
                           <input type="hidden" name="slug" value={slug} />
@@ -130,20 +144,40 @@ export default async function StudentAssignmentsPage({ params }: { params: Promi
                   <Panel key={a.id} title={a.title} description={`${subjectName} · submitted ${formatDateTime(sub.submittedAt)} · ${a.maxScore} marks`} actions={<Pill tone="blue">Awaiting grade</Pill>}>
                     <div className="p-5">
                       {isUploadType ? (
-                        <div className="rounded-xl border border-lightgreen-300 bg-lightgreen-50 p-3 text-sm">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Your submitted file</p>
-                          {sub.fileName ? (
-                            <p className="mt-1 whitespace-pre-line">
-                              <a href={`/api/assignment-files/${a.id}/${sub.fileKey}?download=1`} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                                {sub.fileName}
-                              </a>
-                            </p>
-                          ) : (
-                            <p className="mt-1 text-muted-foreground">No file submitted yet.</p>
-                          )}
-                          {!sub.content && sub.fileName ? (
-                            <p className="mt-2 text-xs text-muted-foreground">File uploaded successfully. Teacher will review and grade.</p>
-                          ) : null}
+                        <div className="space-y-4">
+                          <div className="rounded-xl border border-lightgreen-300 bg-lightgreen-50 p-3 text-sm">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Your submitted {sub.files.length === 1 ? "file" : "files"}</p>
+                            {sub.files.length ? (
+                              <ul className="mt-1 space-y-1">
+                                {sub.files.map((f, i) => (
+                                  <li key={i} className="whitespace-pre-line">
+                                    {f.url ? (
+                                      <a href={f.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                                        {f.name}
+                                      </a>
+                                    ) : (
+                                      <span>{f.name}</span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="mt-1 text-muted-foreground">No files submitted yet.</p>
+                            )}
+                          </div>
+                          <details open>
+                            <summary className="cursor-pointer list-none text-xs font-bold text-[rgb(var(--brand))]">Replace my uploaded files</summary>
+                            <div className="pt-3">
+                              <ActionForm action={submitAssignmentAction}>
+                                <input type="hidden" name="slug" value={slug} />
+                                <input type="hidden" name="assignmentId" value={a.id} />
+                                <Field label="Choose new files (1–10)" required>
+                                  <Input type="file" name="files" multiple required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.jpg,.jpeg,.png" />
+                                </Field>
+                                <SubmitButton variant="outline" size="sm">Replace files</SubmitButton>
+                              </ActionForm>
+                            </div>
+                          </details>
                         </div>
                       ) : (
                         <details>
@@ -176,18 +210,26 @@ export default async function StudentAssignmentsPage({ params }: { params: Promi
                     <div className="space-y-3 p-5">
                       {sub.feedback ? (
                         <div className="rounded-xl border border-lightgreen-300 bg-lightgreen-50 p-3 text-sm">
-                          <p className="text-[10px] font-bold uppercase tracking-writer text-primary">Teacher's feedback</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Teacher&apos;s feedback</p>
                           <p className="mt-1 whitespace-pre-line">{sub.feedback}</p>
                         </div>
                       ) : null}
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-writer text-muted-foreground">My submission</p>
-                        {sub.fileName ? (
-                          <p className="mt-1 whitespace-pre-line rounded-xl bg-milk-deep/50 p-3 text-sm">
-                            <a href={`/api/assignment-files/${a.id}/${sub.fileKey}?download=1`} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                              {sub.fileName}
-                            </a>
-                          </p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">My submission</p>
+                        {sub.files.length ? (
+                          <ul className="mt-1 space-y-1 rounded-xl bg-milk-deep/50 p-3 text-sm">
+                            {sub.files.map((f, i) => (
+                              <li key={i} className="whitespace-pre-line">
+                                {f.url ? (
+                                  <a href={f.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                                    {f.name}
+                                  </a>
+                                ) : (
+                                  f.name
+                                )}
+                              </li>
+                            ))}
+                          </ul>
                         ) : (
                           <p className="mt-1 whitespace-pre-line rounded-xl bg-milk-deep/50 p-3 text-sm">{sub.content || "—"}</p>
                         )}

@@ -519,11 +519,17 @@ export const assignments = sqliteTable(
     description: text("description").notNull().default(""),
     dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
     maxScore: integer("max_score").notNull().default(20),
+    assignmentType: text("assignment_type", { enum: ["written", "upload", "cbt"] }).notNull().default("written"),
+    allowResubmission: bool("allow_resubmission", false),
+    latePenaltyPercent: integer("late_penalty_percent").notNull().default(0),
+    visibility: text("visibility", { enum: ["draft", "scheduled", "published"] }).notNull().default("draft"),
     attachmentKey: text("attachment_key"),
     createdAt: createdAt(),
   },
   (t) => [index("assignments_school_arm_idx").on(t.schoolId, t.armId, t.dueAt)],
 );
+
+export type StoredSubmissionFile = { key: string; name: string; type: string; size: number };
 
 export const assignmentSubmissions = sqliteTable(
   "assignment_submissions",
@@ -534,6 +540,8 @@ export const assignmentSubmissions = sqliteTable(
     studentId: text("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
     content: text("content").notNull().default(""),
     fileKey: text("file_key"),
+    fileName: text("file_name"),
+    filesJson: text("files_json", { mode: "json" }).$type<StoredSubmissionFile[]>().notNull().default([]),
     submittedAt: integer("submitted_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
     score: integer("score"),
     feedback: text("feedback").notNull().default(""),
@@ -588,11 +596,15 @@ export const examQuestions = sqliteTable(
     id: id(),
     schoolId: schoolId(),
     examId: text("exam_id").notNull().references(() => exams.id, { onDelete: "cascade" }),
-    type: text("type", { enum: ["mcq", "true_false", "short"] }).notNull().default("mcq"),
+    type: text("type", { enum: ["mcq", "true_false", "short", "fill_blank", "essay"] }).notNull().default("mcq"),
     prompt: text("prompt").notNull(),
     optionsJson: text("options_json", { mode: "json" }).$type<string[]>().notNull().default([]),
     answer: text("answer").notNull(),
     marks: integer("marks").notNull().default(1),
+    difficulty: text("difficulty", { enum: ["easy", "medium", "hard"] }).notNull().default("easy"),
+    topic: text("topic").notNull().default(""),
+    explanation: text("explanation").notNull().default(""),
+    imageUrl: text("image_url").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: createdAt(),
   },

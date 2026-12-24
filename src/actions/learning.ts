@@ -12,6 +12,8 @@ import { audit } from "@/lib/audit";
 import { notify } from "@/lib/messaging";
 import { currentParentChildren, currentStudent, teacherAssignments } from "@/lib/portal-data";
 import { initPayment } from "@/lib/payments";
+import { deleteObject, putObject, schoolKey } from "@/lib/storage";
+import { redirect } from "next/navigation";
 
 /* --------------------------------- Teacher --------------------------------- */
 
@@ -211,17 +213,17 @@ export async function addExamQuestionAction(_prev: ActionState, fd: FormData): P
       examId: fd.get("examId"),
       type: fd.get("type"),
       prompt: fd.get("prompt"),
-      optionA: fd.get("optionA"),
-      optionB: fd.get("optionB"),
-      optionC: fd.get("optionC"),
-      optionD: fd.get("optionD"),
-      optionE: fd.get("optionE"),
+      optionA: fd.get("optionA") ?? "",
+      optionB: fd.get("optionB") ?? "",
+      optionC: fd.get("optionC") ?? "",
+      optionD: fd.get("optionD") ?? "",
+      optionE: fd.get("optionE") ?? "",
       answer: fd.get("answer"),
       marks: fd.get("marks") || 1,
-      difficulty: fd.get("difficulty") ?? "easy",
-      topic: fd.get("topic"),
-      explanation: fd.get("explanation"),
-      image_url: fd.get("image_url"),
+      difficulty: fd.get("difficulty") || "easy",
+      topic: fd.get("topic") ?? "",
+      explanation: fd.get("explanation") ?? "",
+      image_url: fd.get("image_url") ?? "",
     });
     if (!parsed.ok) return parsed.state;
     const d = parsed.data;
@@ -249,10 +251,10 @@ export async function addExamQuestionAction(_prev: ActionState, fd: FormData): P
       optionsJson: options,
       answer,
       marks: d.marks ?? 1,
-      difficulty: d.difficulty,
-      topic: d.topic,
-      explanation: d.explanation,
-      image_url: d.image_url,
+      difficulty: d.difficulty ?? "easy",
+      topic: d.topic ?? "",
+      explanation: d.explanation ?? "",
+      imageUrl: d.image_url ?? "",
       sortOrder: count,
     });
     revalidatePath(`/s/${ctx.school.slug}/teacher/cbt`);
@@ -326,33 +328,57 @@ export async function submitAssignmentAction(_prev: ActionState, fd: FormData): 
     if (assignment.armId !== student.armId) return fail("This assignment is not for your class.");
     const existing = (await db.select().from(s.assignmentSubmissions).where(and(eq(s.assignmentSubmissions.assignmentId, assignmentId), eq(s.assignmentSubmissions.studentId, student.id))).limit(1))[0];
     if (existing?.score !== null && existing?.score !== undefined) return fail("This assignment has already been graded and cannot be edited.");
-    const content = fd.get("content") ?? "";
-    const file = fd.get("file") as File | null;
-    // If assignment is upload type and a file is provided, store file info; otherwise use text content.
-    if (assignment.assignmentType === "upload" && file && file.size > 0) {
-      const maxSize = 20 * 1024 * 1024; // 20 MB
-      if (file.size > maxSize) return fail(`File too large. Maximum size is 20 MB.`, { file: "File too large" });
-      const allowedTypes = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/csv", "text/plain", "image/jpeg", "image/png"];
-      if (!allowedTypes.includes(file.type) && !file.name.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|jpg|png)$/i)) return fail("Invalid file type. Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPG, PNG.", { file: "Invalid file type" });
-      // Generate a storage key and upload progress is handled client-side; server records the key.
-      const fileKey = `${assignment.id}/${student.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "")}`;
-      // TODO: Upload to R2 via signed URL; for now record the file key and name.
+    const content = String(fd.get("content") ?? "");
+    const rawFiles = [...fd.getAll("files"), ...fd.getAll("file")];
+    const files = rawFiles.filter((v): v is File => v instanceof File && v.size > 0);
+    const maxFiles = 10;
+    const maxFileSize = 20 * 1024 * 1024; // 20 MB each
+    const allowedTypes = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/csv", "text/plain", "image/jpeg", "image/png"];
+    const allowedExt = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|jpg|jpeg|png)$/i;
+    // Upload assignments store 1–10 validated files in R2/local storage.
+    if (assignment.assignmentType === "upload") {
+      if (!files.length) return fail("Choose at least one file to upload.", { files: "File is required." });
+      if (files.length > maxFiles) return fail(`You can upload up to ${maxFiles} files per submission.`, { files: `Maximum ${maxFiles} files.` });
+      for (const file of files) {
+        if (file.size > maxFileSize) return fail(`"${file.name}" is too large. Maximum size is 20 MB per file.`, { files: "File too large" });
+        if (!allowedTypes.includes(file.type) || !allowedExt.test(file.name)) {
+          return fail(`Invalid file type for "${file.name}". Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPG, PNG.`, { files: "Invalid file type" });
+        }
+      }
+      const uploaded: { key: string; name: string; type: string; size: number }[] = [];
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-160);
+        const fileKey = schoolKey(ctx.school.id, "assignments", assignment.id, student.id, `${crypto.randomUUID()}-${safeName}`);
+        await putObject(fileKey, new Uint8Array(await file.arrayBuffer()), file.type || "application/octet-stream");
+        uploaded.push({ key: fileKey, name: file.name, type: file.type || "application/octet-stream", size: file.size });
+      }
+      // Remove files replaced during a resubmission.
+      const previous = existing?.filesJson?.length
+        ? existing.filesJson
+        : existing?.fileKey
+          ? [{ key: existing.fileKey, name: existing.fileName ?? "file" }]
+          : [];
+      const currentKeys = new Set(uploaded.map((f) => f.key));
+      for (const old of previous) {
+        if (old.key && !currentKeys.has(old.key)) await deleteObject(old.key).catch(() => {});
+      }
+      const first = uploaded[0];
       if (existing) {
-        await db.update(s.assignmentSubmissions).set({ fileKey, fileName: file.name, submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
+        await db.update(s.assignmentSubmissions).set({ filesJson: uploaded, fileKey: first.key, fileName: first.name, submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
       } else {
-        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, fileKey, fileName: file.name, content: "", submittedAt: new Date() });
+        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, filesJson: uploaded, fileKey: first.key, fileName: first.name, content: "", submittedAt: new Date() });
       }
       await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "assignment.submitted", resourceType: "assignment", resourceId: assignment.id });
       revalidatePath(`/s/${ctx.school.slug}/student/assignments`);
       revalidatePath(`/s/${ctx.school.slug}/teacher/assignments`);
-      return succeed(`File "${file.name}" submitted successfully.`);
+      return succeed(uploaded.length === 1 ? `File "${first.name}" submitted successfully.` : `${uploaded.length} files submitted successfully.`);
     } else {
       // Text submission (written or cbt type)
-      if (!(content ?? "").trim()) return fail("Write your answer before submitting.", { content: "Answer is required." });
+      if (!content.trim()) return fail("Write your answer before submitting.", { content: "Answer is required." });
       if (existing) {
-        await db.update(s.assignmentSubmissions).set({ content: content ?? "", submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
+        await db.update(s.assignmentSubmissions).set({ content, submittedAt: new Date() }).where(eq(s.assignmentSubmissions.id, existing.id));
       } else {
-        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, content: content ?? "", submittedAt: new Date() });
+        await db.insert(s.assignmentSubmissions).values({ id: crypto.randomUUID(), schoolId: ctx.school.id, assignmentId: assignment.id, studentId: student.id, content, submittedAt: new Date() });
       }
       await audit({ schoolId: ctx.school.id, actorUserId: ctx.user.id, actorRole: ctx.activeRole ?? "", action: "assignment.submitted", resourceType: "assignment", resourceId: assignment.id });
       revalidatePath(`/s/${ctx.school.slug}/student/assignments`);
@@ -396,15 +422,11 @@ export async function submitExamAttemptAction(_prev: ActionState, fd: FormData):
         } else if (q.type === "true_false") {
           isCorrect = /^t/.test(givenLower) === /^t/.test(correct);
         }
-      } else if (q.type === "short") {
-        isCorrect = given.toLowerCase() === q.answer.trim().toLowerCase();
-      } else if (q.type === "fill_blank") {
-        // Simple keyword match: check if the answer contains the key terms
-        const keywords = q.explanation ? q.explanation.split(/\s+/).filter(Boolean) : [];
-        const givenLower = given.toLowerCase();
-        isCorrect = keywords.some((kw: string) => givenLower.includes(kw.toLowerCase()));
+      } else if (q.type === "short" || q.type === "fill_blank") {
+        const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
+        isCorrect = norm(given) === norm(q.answer);
       } else if (q.type === "essay") {
-        // Essay is manually marked later; auto-mark gives 0
+        // Essay answers are manually reviewed by the teacher.
         isCorrect = false;
       }
       if (isCorrect) score += q.marks;
@@ -427,6 +449,56 @@ export async function submitExamAttemptAction(_prev: ActionState, fd: FormData):
 
 /* ---------------------------------- Resume Exam Action ---------------------------------- */
 
+/** Autosave an in-progress exam attempt (called by the student CBT runner). */
+export async function saveExamProgressAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await getTenantContext(String(fd.get("slug") ?? ""));
+    if (!ctx?.user || !canAccessPortal(ctx.roles, "student")) return fail("Student access required.");
+    const student = await currentStudent(ctx);
+    if (!student) return fail("Your student profile is not linked yet.");
+    const examId = String(fd.get("examId") ?? "");
+    const db = await getDb();
+    const exam = (await db.select().from(s.exams).where(and(eq(s.exams.id, examId), eq(s.exams.schoolId, ctx.school.id))).limit(1))[0];
+    if (!exam) return fail("Exam not found.");
+    if (exam.status !== "published") return fail("This exam is not open.");
+    if (exam.armId !== student.armId) return fail("This exam is not for your class.");
+    const existing = (await db.select().from(s.examAttempts).where(and(eq(s.examAttempts.examId, exam.id), eq(s.examAttempts.studentId, student.id))).limit(1))[0];
+    if (existing && existing.status !== "in_progress") return fail("This exam has already been submitted.");
+    const questions = await db.select().from(s.examQuestions).where(eq(s.examQuestions.examId, exam.id));
+    let parsed: Record<string, unknown> = {};
+    try {
+      parsed = JSON.parse(String(fd.get("answers") ?? "{}")) as Record<string, unknown>;
+    } catch {
+      parsed = {};
+    }
+    const answers: Record<string, string> = {};
+    for (const q of questions) {
+      const value = parsed[q.id];
+      if (value !== undefined && value !== null) answers[q.id] = String(value).slice(0, 10000);
+    }
+    const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+    if (existing) {
+      await db.update(s.examAttempts).set({ answersJson: answers, totalMarks }).where(eq(s.examAttempts.id, existing.id));
+    } else {
+      await db.insert(s.examAttempts).values({
+        id: crypto.randomUUID(),
+        schoolId: ctx.school.id,
+        examId: exam.id,
+        studentId: student.id,
+        startedAt: new Date(),
+        answersJson: answers,
+        totalMarks,
+        score: null,
+        tabSwitchCount: 0,
+        status: "in_progress",
+      });
+    }
+    return succeed("Progress saved.");
+  } catch (err) {
+    return formError(err);
+  }
+}
+
 export async function resumeExamAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await getTenantContext(String(fd.get("slug") ?? ""));
@@ -441,10 +513,7 @@ export async function resumeExamAction(_prev: ActionState, fd: FormData): Promis
     if (exam.armId !== student.armId) return fail("This exam is not for your class.");
     const existing = (await db.select().from(s.examAttempts).where(and(eq(s.examAttempts.examId, exam.id), eq(s.examAttempts.studentId, student.id))).limit(1))[0];
     if (!existing || existing.status !== "in_progress") return fail("No active exam attempt found to resume.");
-    setTimeout(() => {
-      window.location.href = `/s/${ctx.school.slug}/student/cbt?resume=${existing.id}`;
-    }, 500);
-    return succeed("Exam resumed. Your progress has been saved.");
+    redirect(`/s/${ctx.school.slug}/student/cbt?resume=${existing.id}`);
   } catch (err) {
     return formError(err);
   }

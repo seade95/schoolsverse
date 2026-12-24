@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   images: { unoptimized: true },
   experimental: {
-    serverActions: { bodySizeLimit: "10mb" },
+    serverActions: { bodySizeLimit: "25mb" },
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

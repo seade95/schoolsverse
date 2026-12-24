@@ -221,6 +221,8 @@ export default async function TeacherCbtPage({
                               <option value="mcq">Multiple choice (A–D)</option>
                               <option value="true_false">True / False</option>
                               <option value="short">Short answer</option>
+                              <option value="fill_blank">Fill in the blank</option>
+                              <option value="essay">Essay (manual marking)</option>
                             </Select>
                           </Field>
                           <Field label="Marks" required><Input type="number" name="marks" min={1} max={100} defaultValue={1} required /></Field>
@@ -232,9 +234,13 @@ export default async function TeacherCbtPage({
                           <Field label="Option C"><Input name="optionC" placeholder="64" /></Field>
                           <Field label="Option D"><Input name="optionD" placeholder="58" /></Field>
                         </div>
-                        <Field label="Correct answer" required hint="For MCQ enter the letter A, B, C or D. For true/false enter True or False. For short answer enter the exact expected answer.">
+                        <Field label="Correct answer / marking guide" required hint="For MCQ enter the letter A, B, C or D. For true/false enter True or False. For short answer / fill in the blank enter the exact expected answer. For essay, provide the marking guide or key points.">
                           <Input name="answer" required placeholder="B" />
                         </Field>
+                        <Field label="Explanation / marking notes (optional)">
+                          <Textarea name="explanation" rows={2} placeholder="Why is this the answer? Shared after marking." />
+                        </Field>
+                        <input type="hidden" name="difficulty" value="easy" />
                         <SubmitButton variant="brand">Add question</SubmitButton>
                       </ActionForm>
                     </Collapsible>

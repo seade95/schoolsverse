@@ -104,13 +104,13 @@ export async function saveScoresAction(_prev: ActionState, fd: FormData): Promis
         saved++;
         continue;
       }
-      let computed;
+      let computed: ReturnType<typeof computeScore> | undefined;
       try {
         computed = computeScore({ ca1, ca2, exam }, weights, mode);
       } catch (err) {
         errorsForStudent.push(`${err instanceof Error ? err.message : "invalid score"}`);
       }
-      if (errorsForStudent.length === 0) {
+      if (errorsForStudent.length === 0 && computed) {
         const grade = mode === "developmental" ? (computed.total !== null ? computed.remark || "Developing" : "") : computed.grade;
         const remark = computed.remark;
         const existing = (await db.select().from(s.assessments).where(and(eq(s.assessments.schoolId, ctx.school.id), eq(s.assessments.termId, termId), eq(s.assessments.subjectId, subjectId), eq(s.assessments.studentId, st.id))).limit(1))[0];
