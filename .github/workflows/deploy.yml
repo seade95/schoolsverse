@@ -35,6 +35,13 @@ jobs:
       - name: Patch OpenNext output
         run: node scripts/patch-open-next.mjs
 
+      - name: Apply D1 migrations
+        if: github.event_name == 'push'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.WANGLE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.WANGLE_API_TOKEN }}
+        run: npx --no-install wrangler d1 execute schoolsverse-db --remote --yes --file=migrations/0001_library_requests_and_fines.sql
+
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push'
         env:

@@ -24,6 +24,7 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
   const [books, loans, students, todayBorrows, todayReturns, overdue, pendingRequests, fines] = await Promise.all([
     // Total books in catalogue
     db.select({ 
+      id: s.libraryBooks.id,
       title: s.libraryBooks.title,
       author: s.libraryBooks.author,
       isbn: s.libraryBooks.isbn,
@@ -446,8 +447,8 @@ export default async function LibrarianDashboard({ params }: { params: Promise<{
             <p className="px-5 py-8 text-center text-sm text-muted-foreground">No books in catalogue yet. Add your first book to get started.</p>
           ) : (
             <ul className="divide-y">
-              {books.slice(0, 5).map((b, i) => (
-                <li key={b.title + "-" + b.isbn + "-" + i} className="flex items-center justify-between gap-3 px-5 py-3">
+              {books.slice(0, 5).map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
                     <p className="truncate text-sm font-semibold">{b.title}</p>
                     <p className="text-xs text-muted-foreground">{b.author || "—"} · {b.category}</p>
