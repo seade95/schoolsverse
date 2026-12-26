@@ -78,10 +78,10 @@ export function TrustStrip() {
 const FEATURES: { icon: LucideIcon; title: string; text: string; tone: string }[] = [
   { icon: Users, title: "Students & admissions", text: "Online applications, entrance exams, interviews, automatic admission numbers and QR ID cards.", tone: "from-indigo-500 to-violet-500" },
   { icon: ClipboardCheck, title: "Attendance", text: "One-tap class registers, absence alerts to parents by SMS and email, and term attendance summaries.", tone: "from-emerald-500 to-teal-500" },
-  { icon: GraduationCap, title: "Results & report cards", text: "CA + exam entry with automatic WAEC (A1â€“F9), primary (Aâ€“F) and developmental ratings, then printable PDF report cards.", tone: "from-amber-500 to-orange-500" },
+  { icon: GraduationCap, title: "Results & report cards", text: "CA + exam entry with automatic WAEC (A1-F9), primary (A-F) and developmental ratings, then printable PDF report cards.", tone: "from-amber-500 to-orange-500" },
   { icon: Wallet, title: "Fees & accounting", text: "Fee structures per level, automatic invoices, Paystack/Flutterwave, bank transfer proof, receipts and expenses.", tone: "from-sky-500 to-blue-600" },
   { icon: MonitorPlay, title: "CBT & e-learning", text: "Timed computer-based tests with shuffling and auto-marking, assignments, lesson notes and a resource library.", tone: "from-fuchsia-500 to-pink-500" },
-  { icon: MessageSquare, title: "Communication", text: "Announcements, parentâ€“teacher threads, and in-app notifications delivered over email and SMS.", tone: "from-rose-500 to-red-500" },
+  { icon: MessageSquare, title: "Communication", text: "Announcements, parent-teacher threads, and in-app notifications delivered over email and SMS.", tone: "from-rose-500 to-red-500" },
   { icon: Layers, title: "Timetable & academics", text: "Classes, arms, subjects and a conflict-free timetable generator for every arm and teacher.", tone: "from-violet-500 to-indigo-600" },
   { icon: BookOpen, title: "Library & operations", text: "Library lending, inventory, transport routes, hostels, sick bay and discipline records in one place.", tone: "from-teal-500 to-cyan-600" },
   { icon: Globe, title: "Website CMS", text: "A branded school homepage with news, events, gallery, testimonials, FAQs, SEO tags and online admissions.", tone: "from-orange-500 to-amber-500" },
@@ -120,11 +120,11 @@ export function Features() {
 const LEVEL_ORDER = ["creche", "kg", "nursery", "primary", "jss", "sss"] as const;
 const LEVEL_META: Record<(typeof LEVEL_ORDER)[number], { icon: LucideIcon; groups: string }> = {
   creche: { icon: Baby, groups: "" },
-  kg: { icon: Sparkles, groups: "KG 1 â€“ KG 2" },
-  nursery: { icon: Palette, groups: "Nursery 1 â€“ 2" },
-  primary: { icon: BookOpen, groups: "Primary 1 â€“ 6" },
-  jss: { icon: Layers, groups: "JSS 1 â€“ 3" },
-  sss: { icon: GraduationCap, groups: "SS 1 â€“ 3 Â· Science, Arts & Commercial" },
+  kg: { icon: Sparkles, groups: "KG 1 - KG 2" },
+  nursery: { icon: Palette, groups: "Nursery 1 - 2" },
+  primary: { icon: BookOpen, groups: "Primary 1 - 6" },
+  jss: { icon: Layers, groups: "JSS 1 - 3" },
+  sss: { icon: GraduationCap, groups: "SS 1 - 3 Science, Arts & Commercial" },
 };
 
 export function LevelsSection() {
@@ -137,7 +137,7 @@ export function LevelsSection() {
         <SectionHeading
           eyebrow="From creche to SS 3"
           title={<span id="levels-title">Built for the way Nigerian schools really work</span>}
-          description="Each level brings its own classes, subjects, grading system and report card template. Enable only the levels your school runs â€” the whole platform adapts."
+          description="Each level brings its own classes, subjects, grading system and report card template. Enable only the levels your school runs the whole platform adapts."
         />
         <div className="mt-12 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Education levels">
           {LEVEL_ORDER.map((key) => (
@@ -196,12 +196,12 @@ export function LevelsSection() {
               <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border bg-card p-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Classes</dt>
-                  <dd className="mt-1 text-sm font-semibold">{def.classes.join(" Â· ")}</dd>
+                  <dd className="mt-1 text-sm font-semibold">{def.classes.join(" and ")}</dd>
                 </div>
                 <div className="rounded-2xl border bg-card p-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Grading &amp; report</dt>
                   <dd className="mt-1 text-sm font-semibold">
-                    {def.grading === "waec" ? "WAEC-style A1â€“F9" : def.grading === "primary" ? "Primary Aâ€“F + CA/exam" : "Developmental ratings 1â€“4"}
+                    {def.grading === "waec" ? "WAEC-style A1-F9" : def.grading === "primary" ? "Primary A-F + CA/exam" : "Developmental ratings 1-4"}
                   </dd>
                 </div>
               </dl>
@@ -238,7 +238,7 @@ export function PortalsSection() {
         <SectionHeading
           eyebrow="Four connected portals"
           title={<span id="portals-title">Every person gets the portal made for them</span>}
-          description="One school account, four tailored experiences. Role-based access guarantees everyone sees exactly what they should â€” and nothing more."
+          description="One school account, four tailored experiences. Role-based access guarantees everyone sees exactly what they should and nothing more."
         />
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Portals">
           {PORTALS.map((p) => (
@@ -255,7 +255,7 @@ export function PortalsSection() {
                 {p.key === "admin" ? <School className="h-4.5 w-4.5" /> : p.key === "teacher" ? <BookOpen className="h-4.5 w-4.5" /> : p.key === "student" ? <GraduationCap className="h-4.5 w-4.5" /> : <Users className="h-4.5 w-4.5" />}
               </span>
               <p className="mt-3 font-bold">{p.name}</p>
-              <p className="text-xs text-muted-foreground">See it live in the demo â†’</p>
+              <p className="text-xs text-muted-foreground">See it live in the demo</p>
             </button>
           ))}
         </div>
@@ -309,7 +309,7 @@ export function PortalsSection() {
 
 const STEPS = [
   { n: "01", title: "Create your school", text: "Sign up in under a minute and pick your school address, like sunrise.schoolsverse.app." },
-  { n: "02", title: "Complete guided setup", text: "Choose your levels, brand colours, academic calendar, classes and subjects â€” resume any time." },
+  { n: "02", title: "Complete guided setup", text: "Choose your levels, brand colours, academic calendar, classes and subjects resume any time." },
   { n: "03", title: "Invite your team", text: "Add teachers, bursars and registrars with the right roles. Parents and students get portal accounts." },
   { n: "04", title: "Go live", text: "Publish your branded website, open admissions and start running your school from one place." },
 ];
@@ -375,7 +375,7 @@ export function MultiTenant() {
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
                 <span className="h-2.5 w-2.5 rounded-full bg-lightgreen-300" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <span className="ml-2 flex-1 truncate rounded-lg bg-background px-3 py-1 text-xs text-muted-foreground">ðŸ”’ sunrise.schoolsverse.app</span>
+                <span className="ml-2 flex-1 truncate rounded-lg bg-background px-3 py-1 text-xs text-muted-foreground">sunrise.schoolsverse.app</span>
               </div>
               <div className="grid gap-3 p-4 sm:grid-cols-2">
                 {[
@@ -394,7 +394,7 @@ export function MultiTenant() {
                         <p className="text-[11px] text-muted-foreground">{s.slug}.schoolsverse.app</p>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-muted-foreground">{s.students} students Â· {s.brand} brand</p>
+                    <p className="mt-3 text-xs text-muted-foreground">{s.students} students and {s.brand} brand</p>
                     <div className="mt-2 flex gap-1" aria-hidden>
                       <span className="h-1.5 flex-1 rounded-full" style={{ background: s.color }} />
                       <span className="h-1.5 w-1/3 rounded-full" style={{ background: `${s.color}66` }} />
@@ -413,12 +413,12 @@ export function MultiTenant() {
 /* --------------------------- 8. Nigeria-ready --------------------------- */
 
 const READY = [
-  { icon: Landmark, title: "WAEC, NECO & NERDC aligned", text: "WAEC A1â€“F9 grades for senior secondary, Aâ€“F for primary, developmental ratings for early years." },
-  { icon: CreditCard, title: "Naira & local payments", text: "Fees in â‚¦ with Paystack and Flutterwave, bank transfer proof uploads, and bank-ready receipts." },
+  { icon: Landmark, title: "WAEC, NECO & NERDC aligned", text: "WAEC A1-F9 grades for senior secondary, A-F for primary, developmental ratings for early years." },
+  { icon: CreditCard, title: "Naira & local payments", text: "Fees with Paystack and Flutterwave, bank transfer proof uploads, and bank-ready receipts." },
   { icon: MessageSquare, title: "SMS that actually arrives", text: "Termii and Africa's Talking for absence alerts, fee reminders and result notices." },
-  { icon: Timer, title: "Built for low bandwidth", text: "Fast pages, lazy images and an offline-ready PWA â€” reliable even on patchy mobile data." },
+  { icon: Timer, title: "Built for low bandwidth", text: "Fast pages, lazy images and an offline-ready PWA reliable even on patchy mobile data." },
   { icon: FileText, title: "Termly & session-based", text: "Sessions with three terms (or two semesters), continuous assessment and cumulative results." },
-  { icon: Trophy, title: "Real African schools", text: "Designed around how Nigerian and African schools run â€” from creche to WAEC candidates." },
+  { icon: Trophy, title: "Real African schools", text: "Designed around how Nigerian and African schools run from creche to WAEC candidates." },
 ];
 
 export function NigeriaReady() {
@@ -427,7 +427,7 @@ export function NigeriaReady() {
       <div className="sv-container">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.2fr]">
           <Reveal>
-            <SectionHeading center={false} eyebrow="Made for Nigeria & Africa" title={<span id="nigeria-title">Local by heart. World-class by design.</span>} description="Every default â€” from grading bands to payment providers â€” was chosen for African schools, not adapted from somewhere else." />
+            <SectionHeading center={false} eyebrow="Made for Nigeria & Africa" title={<span id="nigeria-title">Local by heart. World-class by design.</span>} description="Every default from grading bands to payment providers was chosen for African schools, not adapted from somewhere else." />
             <Button asChild variant="gradient" size="lg" className="mt-8">
               <Link href="/s/demo">
                 Explore a real demo school <ArrowRight />
@@ -526,7 +526,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
             );
           })}
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">Prices in Nigerian Naira (â‚¦). Paystack or Flutterwave checkout. Custom plans available for school groups.</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">Prices in Nigerian Naira. Paystack or Flutterwave checkout. Custom plans available for school groups.</p>
       </div>
     </section>
   );
@@ -536,7 +536,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
 
 const TESTIMONIALS = [
   { quote: "Before Schoolsverse, results took three weeks of collating Excel sheets. Now teachers enter scores on their phones and parents see published report cards the same week.", name: "Mrs. Adaeze Nwankwo", role: "Principal, Greenfield College, Enugu", initials: "AN", tone: "from-indigo-500 to-violet-500" },
-  { quote: "Fee reconciliation used to take me days. Now every payment â€” online or at the bank â€” matches an invoice automatically and the receipt is instant. Our collection rate rose by 23%.", name: "Mr. Tunde Bakare", role: "Bursar, Sunrise Academy, Lagos", initials: "TB", tone: "from-emerald-500 to-teal-500" },
+  { quote: "Fee reconciliation used to take me days. Now every payment - online or at the bank - matches an invoice automatically and the receipt is instant. Our collection rate rose by 23%.", name: "Mr. Tunde Bakare", role: "Bursar, Sunrise Academy, Lagos", initials: "TB", tone: "from-emerald-500 to-teal-500" },
   { quote: "I no longer queue at the school gate or miss a message. I pay fees, check my son's attendance and chat with his teacher from my phone.", name: "Hauwa Suleiman", role: "Parent, Jos", initials: "HS", tone: "from-amber-500 to-orange-500" },
   { quote: "Marking attendance used to waste 10 minutes of my first lesson. With one-tap registers I get it done in under a minute.et it done in seconds and parents are notified of absences automatically.", name: "Mr. Chinedu Okeke", role: "Form Teacher, SS 2, Aba", initials: "CO", tone: "from-rose-500 to-pink-500" },
   { quote: "Setting up our own domain and colours took one afternoon. Our admissions enquiries have decreased by half through automated responses.ubled because parents can apply and pay from the website.", name: "Dr. Fatima Bello", role: "Proprietor, Little Stars Montessori, Abuja", initials: "FB", tone: "from-sky-500 to-blue-600" },
@@ -558,7 +558,7 @@ export function Testimonials() {
                     <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/90">â€œ{t.quote}â€</blockquote>
+                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/90">{t.quote}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
                   <span className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${t.tone} text-sm font-extrabold text-white`}>{t.initials}</span>
                   <div>
@@ -578,10 +578,10 @@ export function Testimonials() {
 /* --------------------------------- 11. FAQ --------------------------------- */
 
 const FAQS = [
-  { q: "Can I try Schoolsverse before paying?", a: "Yes. Every new school starts with a 14-day free trial on the Free Trial plan â€” no card required. You can upgrade to Basic, Pro or Enterprise at any time from your billing settings." },
+  { q: "Can I try Schoolsverse before paying?", a: "Yes. Every new school starts with a 14-day free trial on the Free Trial plan no card required. You can upgrade to Basic, Pro or Enterprise at any time from your billing settings." },
   { q: "How does my school get its own website and address?", a: "When you sign up you choose a unique school address such as sunrise.schoolsverse.app. You immediately get a branded public website you can edit from the admin CMS, and paid plans can connect a custom domain like sunrise.edu.ng." },
   { q: "Is my school's data separated from other schools?", a: "Completely. Schoolsverse is built as a multi-tenant platform: every record is tied to your school ID and our data-access layer automatically scopes every read and write. Automated tests verify that one school can never access another school's data." },
-  { q: "Which grading systems are supported?", a: "Early years (Creche, Kindergarten, Nursery) use developmental rating scales and teacher remarks. Primary uses CA + exam with Aâ€“F grades. Junior and Senior Secondary use CA + exam with WAEC-style A1â€“F9 grades and stream-aware subjects for Science, Arts and Commercial." },
+  { q: "Which grading systems are supported?", a: "Early years (Creche, Kindergarten, Nursery) use developmental rating scales and teacher remarks. Primary uses CA + exam with A-F grades. Junior and Senior Secondary use CA + exam with WAEC-style A1-F9 grades and stream-aware subjects for Science, Arts and Commercial." },
   { q: "How do parents pay school fees?", a: "Parents can pay online through Paystack or Flutterwave from the parent portal, with instant receipts. Bursars can also record cash and bank transfers, upload proof of payment and reconcile invoices automatically." },
   { q: "Does it work on phones?", a: "Yes. Schoolsverse is a responsive, installable Progressive Web App (PWA) optimised for mobile devices. Teachers can mark attendance, enter scores and check timetables comfortably on any smartphone." },
   { q: "Can we import our existing student data?", a: "Yes. You can add students one by one or import them in bulk from a CSV file, and export any dataset back to CSV at any time." },
@@ -656,7 +656,7 @@ export function FinalCTA() {
                 <Link href="/s/demo">Explore the demo school</Link>
               </Button>
             </div>
-            <p className="mt-5 text-xs text-white/70">14-day free trial Â· No credit card Â· Free data migration help</p>
+            <p className="mt-5 text-xs text-white/70">14-day free trial No credit card Free data migration help</p>
           </div>
         </div>
       </div>
@@ -681,7 +681,7 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {BRAND.name} is the all-in-one school management platform for Nigerian and African K-12 schools â€” from creche to senior secondary.
+              {BRAND.name} is the all-in-one school management platform for Nigerian and African K-12 schools from creche to senior secondary.
             </p>
             <div className="mt-5 space-y-1.5 text-sm text-muted-foreground">
               <p className="flex items-center gap-2"><Mail className="h-4 w-4" /> hello@{BRAND.domain}</p>
@@ -706,8 +706,8 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>Â© {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.</p>
-          <p className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Built for Nigerian and African K-12 schools &amp; African schools Â· Data isolated per school</p>
+          <p>© {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.</p>
+          <p className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Built for Nigerian and African K-12 schools &amp; African schools Data isolated per school</p>
         </div>
       </div>
     </footer>
