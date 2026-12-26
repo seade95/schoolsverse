@@ -243,7 +243,7 @@ export function Hero() {
               style={{ y: yCardB }}
               className="absolute -top-3 right-6 hidden items-center gap-1.5 rounded-chip border border-border bg-white px-3 py-1.5 text-[11px] font-semibold text-ink shadow-lift sm:flex"
             >
-              <Users className="h-3.5 w-3.5 text-primary" /> 40 students · 10 families live
+              <Users className="h-3.5 w-3.5 text-primary" /> 40 students and 10 families live
               <Sparkles className="h-3.5 w-3.5 text-green-500" />
             </motion.div>
           </motion.div>
