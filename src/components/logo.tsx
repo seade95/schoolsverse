@@ -16,6 +16,7 @@ export function LogoMark({ className, size = 36 }: { className?: string; size?: 
         height={size * 0.6}
         loading="lazy"
         decoding="auto"
+        style={{ background: 'transparent' }}
       />
     </span>
   );
