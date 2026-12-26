@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className, size = 36 }: { className?: string; size?: number }) {
   return (
     <span
-      className={cn("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-control bg-brand text-brand-foreground shadow-soft", className)}
+      className={cn("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-control text-brand-foreground shadow-soft", className)}
       style={{ width: size, height: size }}
       aria-hidden
     >
